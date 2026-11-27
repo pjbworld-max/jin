@@ -25,4 +25,12 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .assessment-card meter{width:60%;margin-right:5px}.follow-link{margin-left:8px}
 .assessment-report{display:block;width:100%;min-height:240px;margin-top:10px}
 @media(max-width:560px){.assessment-meta{grid-template-columns:1fr}}
+.case-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.case-steps button{text-align:left;background:#fff;border-color:var(--line)}
+.case-steps button[aria-current=step]{border-color:var(--green);background:#e6f3eb;font-weight:700}
+.case-steps small,.case-hint{display:block;color:var(--muted);font-weight:400}
+.note select{display:block;width:100%;margin-top:5px;border:1px solid #88a79a;border-radius:8px;padding:9px;color:var(--ink);background:#fff;font:inherit}
+.case-guide{background:#f3f8f4}.case-list{list-style:none;padding:0}.case-list li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.case-summary div{border-bottom:1px solid var(--line);padding:8px 0}.case-summary dt{font-weight:700}.case-summary dd{margin:0;white-space:pre-wrap}
+@media(max-width:580px){.case-steps{grid-template-columns:1fr}}
 @media(max-width:780px){.reader{display:block;padding:12px}.toc{position:static;max-height:14rem;margin-bottom:14px}.bar{padding:12px}.bar nav{gap:10px}}

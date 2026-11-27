@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
 import {assess, assessmentKey, blankAssessment, decodeAssessment, domains} from '../lib/assessment.mjs';
+import {caseKey, caseProgress, caseSteps, diagnosisContext, listCases, makeCase} from '../lib/cases.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
 const catalog = content('catalog.json');
@@ -46,3 +47,23 @@ assert.equal(assess(diagnosis).total, 94);
 assert.equal(assess(decodeAssessment('invalid input')).total, null);
 console.log(`PASS: 16 chapters, seven sections per chapter, ${fields} answer fields and valid backup identifiers`);
 console.log('PASS: diagnosis coverage, evidence, score and backup round trip');
+const id = '0123456789abcdef0123456789abcdef';
+const task = makeCase(id, 'training', '2027-01-01T00:00:00Z', '검수용 사례', diagnosisContext(diagnosis,'training'));
+assert.equal(caseProgress(task).status, '검토 중');
+for (const step of caseSteps) {
+  const chapter = content(`chapter-${step.chapter}.json`);
+  assert.ok(chapter.sections.flatMap(s => s.topics).some(topic => topic.id === step.anchor));
+  for (const field of step.fields) {
+    if (field.id === 'outcome' || field.id === 'verificationEvidence') continue;
+    task.values[field.id] = field.options ? field.options[0][0] : field.type === 'date' ? '2027-01-02' : '확인 기록';
+  }
+}
+assert.equal(caseProgress(task).status, '효과 확인 대기');
+task.values.outcome = 'partial';
+task.values.verificationEvidence = '후속 관찰 기록';
+const copied = validate({schema:'safety-notes-next/v1', entries:{[caseKey(id)]:JSON.stringify(task)}});
+const [restored] = listCases(copied.entries);
+assert.equal(restored.context.items[0].evidence, '점검 기록');
+assert.equal(caseProgress(restored).status, '추가 조치 필요');
+assert.deepEqual(listCases({[caseKey(id)]:'invalid'}), []);
+console.log('PASS: case evidence, stage transitions, reference links and backup round trip');

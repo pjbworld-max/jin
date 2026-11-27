@@ -1,0 +1,173 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
+import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, listCases, makeCase } from '../../lib/cases.mjs';
+import { readRecords, saveRecord } from '../../lib/records.mjs';
+
+function sourceLabel(source) {
+  return domains.find(domain => domain.id === source)?.name;
+}
+
+function nextIncompleteStep(record) {
+  const index = caseProgress(record).steps.findIndex(item => item.answered < item.size);
+  return index < 0 ? caseSteps.length - 1 : index;
+}
+
+export default function Workspace() {
+  const [cases, setCases] = useState([]);
+  const [active, setActive] = useState(null);
+  const [launchSource, setLaunchSource] = useState('');
+  const [requestedScope, setRequestedScope] = useState('');
+  const [step, setStep] = useState(0);
+  const [notice, setNotice] = useState('');
+  const [ready, setReady] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+
+  useEffect(() => {
+    function load() {
+      const entries = readRecords().entries;
+      const params = new URLSearchParams(window.location.search);
+      setCases(listCases(entries));
+      const record = params.has('case') ? decodeCase(entries[caseKey(params.get('case'))], params.get('case')) : null;
+      setActive(record);
+      setLaunchSource(params.get('from') || '');
+      setRequestedScope(params.has('from') ? decodeAssessment(entries[assessmentKey]).scope : '');
+      setStep(record ? nextIncompleteStep(record) : 0);
+      setShowReport(false);
+      setReady(true);
+    }
+    load();
+    window.addEventListener('popstate', load);
+    return () => window.removeEventListener('popstate', load);
+  }, []);
+
+  function openCase(record) {
+    window.history.pushState(null, '', `?case=${record.id}`);
+    setActive(record);
+    setStep(nextIncompleteStep(record));
+    setShowReport(false);
+    setNotice('');
+  }
+
+  function create(event) {
+    event.preventDefault();
+    const scope = requestedScope.trim();
+    if (!scope) return;
+    try {
+      const id = crypto.randomUUID().replaceAll('-', '');
+      const assessment = decodeAssessment(readRecords().entries[assessmentKey]);
+      const record = makeCase(id, launchSource, new Date().toISOString(), scope, diagnosisContext(assessment, launchSource));
+      saveRecord(caseKey(id), JSON.stringify(record));
+      setCases(listCases(readRecords().entries));
+      setRequestedScope('');
+      setLaunchSource('');
+      openCase(record);
+    } catch {
+      setNotice('사례를 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
+    }
+  }
+
+  function update(field, value) {
+    const next = {...active, updatedAt:new Date().toISOString(), values:{...active.values, [field]:value}};
+    setActive(next);
+    try {
+      saveRecord(caseKey(next.id), JSON.stringify(next));
+      setCases(listCases(readRecords().entries));
+      setNotice('저장됨');
+    } catch {
+      setNotice('브라우저에 저장하지 못했습니다. 화면을 닫기 전에 결과를 복사하세요.');
+    }
+  }
+
+  function showCases() {
+    window.history.pushState(null, '', '/workspace/');
+    setActive(null);
+    setNotice('');
+    setLaunchSource('');
+    setRequestedScope('');
+  }
+
+  async function copyReport() {
+    setShowReport(true);
+    try {
+      await navigator.clipboard.writeText(caseReport(active, sourceLabel(active.source)));
+      setNotice('개선과제 기록을 복사했습니다.');
+    } catch {
+      setNotice('아래 결과 텍스트를 선택해 복사하세요.');
+    }
+  }
+
+  if (!active) return <main className="shell">
+    <header className="hero"><p>12~14장 실습</p><h1>개선과제 작업공간</h1>
+      <p>작업을 분석하고, 수행 격차를 확인한 뒤, 개선 조치와 그 효과를 한 사례에 기록합니다.</p>
+      {sourceLabel(launchSource) && <p>안전진단에서 선택한 영역 · {sourceLabel(launchSource)}</p>}
+    </header>
+    <section className="paper"><h2>새 사례 시작</h2>
+      <form onSubmit={create}>
+        <label className="note">사례 이름 또는 점검 범위<input required maxLength={100} disabled={!ready} value={requestedScope}
+          onChange={e => setRequestedScope(e.target.value)} placeholder="예: 교육 후 점검 행동이 반복해서 누락된 사례" /></label>
+        <button disabled={!ready || !requestedScope.trim()}>사례 만들기</button>
+      </form>
+      <p role="status">{notice}</p>
+    </section>
+    <section className="paper"><h2>저장된 사례 이어하기</h2>
+      {ready && !cases.length && <p>아직 작성한 사례가 없습니다.</p>}
+      <ul className="case-list">{cases.map(record => <li key={record.id}>
+        <button onClick={() => openCase(record)}>{record.scope}</button>
+        <span>{caseProgress(record).status}</span>
+      </li>)}</ul>
+    </section>
+  </main>;
+
+  const current = caseSteps[step];
+  const progress = caseProgress(active);
+  return <main className="shell">
+    <header className="hero"><p>개선과제 · {progress.status}</p><h1>{active.scope}</h1>
+      {sourceLabel(active.source) && <p>안전진단에서 선택한 영역 · {sourceLabel(active.source)}</p>}
+      <button onClick={showCases}>사례 목록</button></header>
+    {active.context && <details className="paper"><summary>사례를 시작할 때의 안전진단 근거</summary>
+      <p>진단 기준일 {active.context.date || '미입력'}</p>
+      <ul>{active.context.items.map(item => <li key={item.question}>
+        {item.question} <strong>{item.rating}</strong>{item.evidence && <p>확인 근거 · {item.evidence}</p>}
+      </li>)}</ul>
+    </details>}
+    <nav aria-label="개선과제 단계" className="case-steps">{caseSteps.map((item, index) =>
+      <button key={item.id} aria-current={index === step ? 'step' : undefined} onClick={() => setStep(index)}>
+        {item.chapter}장 {item.title} <small>{progress.steps[index].answered}/{progress.steps[index].size} 작성</small>
+      </button>)}</nav>
+    <section className="paper"><h2>{current.title}</h2>
+      <details className="case-guide"><summary>{current.chapter}장 학습 근거 보기</summary>
+        <p>{current.guide}</p>
+        <Link href={`/chapters/${current.chapter}/#${current.anchor}`} target="_blank" rel="noopener">관련 서브노트 새 창에서 열기</Link>
+      </details>
+      {current.fields.map(field => <label className="note" key={field.id}>{field.label}
+        {field.hint && <small className="case-hint">{field.hint}</small>}
+        {field.options ? <select value={active.values[field.id] || ''} onChange={e => update(field.id,e.target.value)}>
+          <option value="">선택하세요</option>
+          {field.options.map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+        </select> : field.type === 'date'
+          ? <input key={active.id} type="date" defaultValue={active.values[field.id] || ''} onInput={e => update(field.id,e.currentTarget.value)} />
+          : field.short
+          ? <input maxLength={1200} value={active.values[field.id] || ''} onChange={e => update(field.id,e.target.value)} />
+          : <textarea rows={3} maxLength={1200} value={active.values[field.id] || ''} onChange={e => update(field.id,e.target.value)} />}
+      </label>)}
+      <div className="actions">
+        {step > 0 && <button onClick={() => setStep(step - 1)}>이전 단계</button>}
+        {step < caseSteps.length - 1 ? <button onClick={() => setStep(step + 1)}>다음 단계</button>
+          : <a href="#case-result">개선과제 기록 보기</a>}
+      </div>
+    </section>
+    <section className="paper" id="case-result"><h2>개선과제 기록</h2>
+      <p><strong>상태</strong> {progress.status}</p>
+      <dl className="case-summary">{[['기대 행동','expected'],['관찰된 격차의 근거','observed'],['개선과제','action'],['담당 역할','owner'],['확인 예정일','due'],['효과 확인 기준','check'],['후속 확인 결과','verificationEvidence']].map(([label,key]) =>
+        <div key={key}><dt>{label}</dt><dd>{active.values[key]?.trim() || '미입력'}</dd></div>)}</dl>
+      <div className="actions"><button onClick={copyReport}>기록 텍스트 복사</button>
+        <button onClick={() => setShowReport(!showReport)}>{showReport ? '텍스트 접기' : '전체 기록 보기'}</button>
+        <Link href="/dashboard/">JSON 백업</Link></div>
+      <p role="status">{notice}</p>
+      {showReport && <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(active, sourceLabel(active.source))}/>}
+    </section>
+  </main>;
+}

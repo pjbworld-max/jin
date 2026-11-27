@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import catalog from '../../content/catalog.json';
 import { empty, readRecords, validate, writeRecords } from '../../lib/records.mjs';
 import { assess, assessmentKey, decodeAssessment } from '../../lib/assessment.mjs';
+import { caseProgress, listCases } from '../../lib/cases.mjs';
 
 export default function Dashboard() {
   const [data, setData] = useState(empty);
@@ -38,10 +39,19 @@ export default function Dashboard() {
   }
   const counts = catalog.map(ch => [ch, Object.keys(data.entries).filter(k => k.startsWith(`ch${ch.id}:`)).length]);
   const diagnosis = assess(decodeAssessment(data.entries[assessmentKey]));
+  const cases = listCases(data.entries);
   return <main className="shell"><h1>기록과 백업</h1><p>현재 브라우저에 작성한 학습·진단 기록을 확인하세요.</p>
     <section className="paper"><h2>안전관리시스템 자가점검</h2>
       <p>평가 가능 {diagnosis.assessed}/{diagnosis.size}항목 · 종합 점수 {diagnosis.total === null ? '미산출' : `${diagnosis.total}/100`}</p>
       <Link href="/assessment/">안전진단 열기</Link>
+    </section>
+    <section className="paper"><h2>개선과제</h2>
+      {!cases.length && <p>아직 작성한 사례가 없습니다.</p>}
+      <ul className="case-list">{cases.map(record => <li key={record.id}>
+        <Link href={`/workspace/?case=${record.id}`}>{record.scope}</Link>
+        <span>{caseProgress(record).status}</span>
+      </li>)}</ul>
+      <Link href="/workspace/">개선과제 작업공간</Link>
     </section>
     <section className="paper"><h2>기록 백업과 가져오기</h2>
       <div className="actions"><button onClick={download}>JSON 백업 내려받기</button>

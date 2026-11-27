@@ -81,6 +81,8 @@ export default function Assessment() {
         {row.missingEvidence > 0 && <p>2점 선택 중 확인 근거가 빠진 항목 {row.missingEvidence}개</p>}
         {row.score === null && <p>미평가 항목을 확인하면 이 영역의 점수가 표시됩니다.</p>}
         {(row.gaps > 0 || row.score === null) && <p>{row.action}</p>}
+        {['training','identify','control','review'].includes(row.id) && row.answered > 0 && (row.gaps > 0 || row.score === null) &&
+          <Link className="cta" href={`/workspace/?from=${row.id}`}>{row.id === 'training' ? '훈련 격차 분석하기' : '이 영역의 개선과제 시작'}</Link>}
         <p>관련 학습 {row.follow.map(n => <Link className="follow-link" key={n} href={`/chapters/${n}/`}>{n}장</Link>)}</p>
       </article>)}</div>
       <div className="actions"><button onClick={copy}>결과 복사</button><button onClick={download}>결과 내려받기</button><Link href="/dashboard/">전체 기록 백업</Link></div>
