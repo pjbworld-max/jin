@@ -6,7 +6,7 @@
 
 1. ZIP 전체를 압축 해제합니다. `package.json`이 있는 폴더의 내용을 Git 저장소에 올립니다.
 2. Vercel에서 **Add New → Project**로 저장소를 가져옵니다. 프로젝트가 저장소 하위 폴더에 있으면 **Root Directory**로 해당 폴더를 선택합니다.
-3. Framework Preset은 **Next.js**, Node.js는 **22.x**를 사용합니다. **Output Directory**의 Override를 끄면 Vercel이 기본 Next.js 빌드 결과를 사용합니다.
+3. Framework Preset은 **Next.js**, Node.js는 **22.x**를 사용합니다. 저장소의 `vercel.json`이 출력 경로를 `.next`로 지정합니다.
 4. 배포 후 홈, 13장 복습 답안 저장, 학습 대시보드 JSON 내보내기를 확인합니다.
 
 환경변수는 필요 없습니다. 로컬 확인은 Node.js 22 환경에서 다음 순서로 실행합니다.
