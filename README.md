@@ -6,7 +6,7 @@
 
 1. ZIP 전체를 압축 해제합니다. `package.json`이 있는 폴더의 내용을 Git 저장소에 올립니다.
 2. Vercel에서 **Add New → Project**로 저장소를 가져옵니다. 프로젝트가 저장소 하위 폴더에 있으면 **Root Directory**로 해당 폴더를 선택합니다.
-3. Framework Preset은 **Next.js**, Node.js는 **22.x**를 사용합니다. Build Command와 정적 출력 폴더는 `vercel.json`에 있습니다.
+3. Framework Preset은 **Next.js**, Node.js는 **22.x**를 사용합니다. **Output Directory**의 Override를 끄면 Vercel이 기본 Next.js 빌드 결과를 사용합니다.
 4. 배포 후 홈, 13장 복습 답안 저장, 학습 대시보드 JSON 내보내기를 확인합니다.
 
 환경변수는 필요 없습니다. 로컬 확인은 Node.js 22 환경에서 다음 순서로 실행합니다.
@@ -18,7 +18,7 @@ npm run build
 npm run dev
 ```
 
-개발 주소는 일반적으로 http://localhost:3000 입니다. 정적 배포 결과는 `out/`에 생성됩니다. Vercel 설정 설명은 https://vercel.com/docs/builds/configure-a-build 에서 확인할 수 있습니다.
+개발 주소는 일반적으로 http://localhost:3000 입니다. 프로덕션 빌드 결과는 기본 `.next/`에 생성되며 16개 장은 빌드 시 미리 렌더링됩니다. Vercel 설정 설명은 https://vercel.com/docs/builds/configure-a-build 에서 확인할 수 있습니다.
 
 ## 수정 위치
 
