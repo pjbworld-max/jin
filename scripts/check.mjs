@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
-import {assess, assessmentKey, blankAssessment, decodeAssessment, domains} from '../lib/assessment.mjs';
+import {assess, assessmentKey, blankAssessment, decodeAssessment, domains, reportText, scopeOptions} from '../lib/assessment.mjs';
 import {caseKey, caseProgress, caseSteps, diagnosisContext, listCases, makeCase} from '../lib/cases.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../lib/improvement.mjs';
 
@@ -30,13 +30,28 @@ assert.throws(() => validate({schema:'legacy',entries:{}}));
 const diagnosis = blankAssessment();
 assert.equal(assess(diagnosis).size, 18);
 const assessmentItems = domains.flatMap(domain => domain.items);
-for (const {question, check, example} of assessmentItems) assert.ok(question && check && example);
+for (const {question, check, example, sources} of assessmentItems) {
+  assert.ok(question && check && example);
+  assert.equal(Object.values(sources).filter(Boolean).length, 2);
+}
 assert.equal(new Set(assessmentItems.map(({example}) => example)).size, 18);
 assert.equal(assess(diagnosis).total, null);
 diagnosis.answers['lead-0'] = 'unknown';
 diagnosis.answers['lead-1'] = '2';
 assert.equal(assess(diagnosis).assessed, 0);
 assert.equal(assess(diagnosis).rows[0].missingEvidence, 1);
+const quick = blankAssessment();
+quick.scope = scopeOptions[0];
+quick.answers['training-2'] = '2';
+quick.evidenceChecks['training-2'] = ['followup', 'followup', 'unknown-id'];
+const quickRestored = decodeAssessment(JSON.stringify(quick));
+assert.equal(quickRestored.scope, '시설 정기점검');
+assert.deepEqual(quickRestored.evidenceChecks['training-2'], ['followup']);
+assert.equal(assess(quickRestored).assessed, 1);
+assert.equal(diagnosisContext(quickRestored, 'training').items[2].evidence, '교육 후 실제 작업 수행 관찰');
+assert.match(reportText(quickRestored, assess(quickRestored)), /교육 후 실제 작업 수행 관찰/);
+quickRestored.evidenceChecks['training-2'] = [];
+assert.equal(assess(quickRestored).rows.find(row => row.id === 'training').missingEvidence, 1);
 for (const domain of domains) {
   domain.items.forEach((_, i) => {
     diagnosis.answers[`${domain.id}-${i}`] = '2';

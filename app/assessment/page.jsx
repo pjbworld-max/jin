@@ -2,16 +2,19 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { assess, assessmentKey, blankAssessment, decodeAssessment, domains, options, reportText } from '../../lib/assessment.mjs';
+import { assess, assessmentKey, blankAssessment, decodeAssessment, domains, options, reportText, scopeOptions } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 
 export default function Assessment() {
   const [record, setRecord] = useState(blankAssessment);
   const [ready, setReady] = useState(false);
+  const [customScope, setCustomScope] = useState(false);
   const [status, setStatus] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   useEffect(() => {
-    setRecord(decodeAssessment(readRecords().entries[assessmentKey]));
+    const saved = decodeAssessment(readRecords().entries[assessmentKey]);
+    setRecord(saved);
+    setCustomScope(Boolean(saved.scope && !scopeOptions.includes(saved.scope)));
     setReady(true);
   }, []);
 
@@ -49,39 +52,71 @@ export default function Assessment() {
       <a className="cta" href="#assessment-results">진단 결과 보기</a>
     </header>
     <section className="paper"><h2>점검 정보</h2>
-      <div className="assessment-meta">
-        <label className="note">점검 범위<input disabled={!ready} maxLength={100} placeholder="예: 공공시설 정기점검 업무" value={record.scope} onChange={e => update({...record,scope:e.target.value})}/></label>
-        <label className="note">기준일<input disabled={!ready} type="date" value={record.date} onChange={e => update({...record,date:e.target.value})}/></label>
-      </div>
+      <fieldset className="assessment-fieldset" disabled={!ready}>
+        <legend>점검 범위</legend>
+        <div className="assessment-choices">
+          {scopeOptions.map(scope => <button type="button" key={scope} aria-pressed={record.scope === scope}
+            onClick={() => { setCustomScope(false); update({...record, scope}); }}>{scope}</button>)}
+          <button type="button" aria-expanded={customScope} aria-controls="custom-scope"
+            onClick={() => setCustomScope(!customScope)}>직접 입력</button>
+        </div>
+        <div id="custom-scope" hidden={!customScope}>
+          <label className="note">세부 점검 범위
+            <input maxLength={100} placeholder="예) 본관 지하 1층 기계실 정기점검" value={scopeOptions.includes(record.scope) ? '' : record.scope}
+              onChange={e => update({...record,scope:e.target.value})}/>
+          </label>
+        </div>
+        {record.scope && !scopeOptions.includes(record.scope) && !customScope && <p className="assessment-hint">선택한 범위 · {record.scope}</p>}
+      </fieldset>
+      <label className="note assessment-date">기준일<input disabled={!ready} type="date" value={record.date} onChange={e => update({...record,date:e.target.value})}/></label>
       <p>5장 안전관리시스템 개념 기반의 자체 점검입니다. 공식 안전관리등급이나 현장 안전 판정을 대신하지 않습니다.</p>
-      <ul className="assessment-scale">
+      <details className="assessment-guide"><summary>응답과 점수 기준</summary><ul className="assessment-scale">
         <li><strong>0점 · 미실행</strong> — 점검 범위에서 실행하지 않았음을 확인했습니다.</li>
         <li><strong>1점 · 일부 실행 또는 근거 불충분</strong> — 일부 실행을 확인했거나, 실행 정황은 있으나 충분히 확인하기 어렵습니다.</li>
-        <li><strong>2점 · 실행 및 근거 확인</strong> — 실행 사실을 기록이나 직접 관찰로 확인했습니다. 확인 근거를 입력하면 점수에 반영됩니다.</li>
+        <li><strong>2점 · 실행 및 근거 확인</strong> — 실행 사실을 확인했습니다. 실제로 확인한 근거를 체크하거나 메모하면 점수에 반영됩니다.</li>
         <li><strong>미평가 · 확인할 자료 없음</strong> — 자료나 관찰이 부족해 실행 여부를 판단하기 어렵습니다.</li>
-      </ul>
-      <p>문항별 예시를 참고해 실제로 확인한 자료명이나 관찰 내용, 확인 시점을 적으세요.</p>
+      </ul></details>
       <p role="status">{status}</p>
     </section>
     {domains.map(domain => <section className="paper" key={domain.id}>
       <h2>{domain.name}</h2>
-      <ol className="assessment-questions">{domain.items.map(({question, check, example},i) => {
+      <ol className="assessment-questions">{domain.items.map(({question, check, example, sources},i) => {
         const id = `${domain.id}-${i}`;
         const selected = record.answers[id] || '';
+        const checks = record.evidenceChecks[id] || [];
+        const memo = record.evidence[id] || '';
+        const hasEvidence = checks.length > 0 || Boolean(memo.trim());
         return <li key={id}>
-          <label className="note" htmlFor={id}>{question}</label>
+          <fieldset className="assessment-fieldset" disabled={!ready}>
+            <legend>{question}</legend>
+            <div className="assessment-choices assessment-ratings">
+              {options.slice(1).map(([value,,label]) => <button type="button" key={value} aria-pressed={selected === value}
+                onClick={() => update({...record,answers:{...record.answers,[id]:selected === value ? '' : value}})}>{label}</button>)}
+            </div>
+          </fieldset>
           <details className="assessment-guide">
             <summary>판단 기준과 근거 예시</summary>
             <p>{check}</p>
             <p><strong>가상 예시</strong> · {example}</p>
           </details>
-          <select id={id} disabled={!ready} value={selected} onChange={e => update({...record,answers:{...record.answers,[id]:e.target.value}})}>
-            {options.map(([value,label]) => <option value={value} key={value}>{label}</option>)}
-          </select>
-          {selected && <label className="note">{i+1}번 확인 근거 {selected === '2' ? '(점수 산출에 필요)' : '(선택)'}
-            <input disabled={!ready} maxLength={300} value={record.evidence[id] || ''}
-              onChange={e => update({...record,evidence:{...record.evidence,[id]:e.target.value}})}/>
-          </label>}
+          {['1','2'].includes(selected) && <fieldset className="assessment-fieldset assessment-evidence" disabled={!ready}>
+            <legend>확인한 근거 <span>{selected === '2' ? '체크 또는 메모 1개 이상' : '선택'}</span></legend>
+            <div className="assessment-checks">
+              {Object.entries(sources).map(([key,label]) => <label key={key}>
+                <input type="checkbox" checked={checks.includes(key)} onChange={e => update({...record,evidenceChecks:{
+                  ...record.evidenceChecks,[id]:e.target.checked ? [...checks,key] : checks.filter(value => value !== key),
+                }})}/><span>{label}</span>
+              </label>)}
+            </div>
+            {selected === '2' && !hasEvidence && <p className="assessment-hint">확인 근거를 남기면 2점이 반영됩니다.</p>}
+          </fieldset>}
+          {selected && selected !== 'unknown' && <details className="assessment-memo">
+            <summary>{memo.trim() ? '저장된 메모 보기·수정' : '다른 근거·메모 추가'}</summary>
+            <label className="note">{i+1}번 문항 메모
+              <input disabled={!ready} maxLength={300} value={memo} placeholder="예) 확인한 문서명 또는 관찰한 내용"
+                onChange={e => update({...record,evidence:{...record.evidence,[id]:e.target.value}})}/>
+            </label>
+          </details>}
         </li>;
       })}</ol>
     </section>)}
