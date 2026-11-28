@@ -337,3 +337,6 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .record-transfer>div{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f3f8fd}
 .record-transfer h3{margin:0}.record-transfer p{margin:7px 0}
 .record-transfer input[type=file]{max-width:100%}
+.case-example-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}
+.case-example-choices button{text-align:start;padding:12px;line-height:1.5}
+.case-example-choices button span{display:block;margin-top:4px;font-size:.86rem;font-weight:400}

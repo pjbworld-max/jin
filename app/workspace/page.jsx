@@ -7,6 +7,12 @@ import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisCont
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 import QuickCase from './quick-case';
 
+const caseExamples = [
+  {title:'시설 점검 후속조치 누락', description:'점검에서 발견한 문제를 누가 처리할지 정해지지 않았어요.'},
+  {title:'비상훈련 연락 누락', description:'훈련 중 일부 부서가 상황을 전달받았는지 확인되지 않았어요.'},
+  {title:'정비 후 복구 확인 누락', description:'정비는 끝났지만 설비의 복구 상태를 확인한 기록이 없어요.'},
+];
+
 function sourceLabel(source, record) {
   return (record ? assessmentDomains(record) : domains).find(domain => domain.id === source)?.name;
 }
@@ -22,6 +28,7 @@ export default function Workspace() {
   const [active, setActive] = useState(null);
   const [launchSource, setLaunchSource] = useState('');
   const [requestedScope, setRequestedScope] = useState('');
+  const [titleMode, setTitleMode] = useState('');
   const [step, setStep] = useState(0);
   const [notice, setNotice] = useState('');
   const [ready, setReady] = useState(false);
@@ -36,6 +43,7 @@ export default function Workspace() {
       setActive(record);
       setLaunchSource(params.get('from') || '');
       setRequestedScope(params.has('from') ? decodeAssessment(entries[assessmentKey]).scope : '');
+      setTitleMode(params.has('from') ? 'custom' : '');
       setStep(record ? nextIncompleteStep(record) : 0);
       setShowReport(false);
       setReady(true);
@@ -55,7 +63,7 @@ export default function Workspace() {
 
   function create(event) {
     event.preventDefault();
-    const scope = requestedScope.trim();
+    const scope = (titleMode === 'custom' ? requestedScope : titleMode).trim();
     if (!scope) return;
     try {
       const id = crypto.randomUUID().replaceAll('-', '');
@@ -64,6 +72,7 @@ export default function Workspace() {
       saveRecord(caseKey(id), JSON.stringify(record));
       setCases(listCases(readRecords().entries));
       setRequestedScope('');
+      setTitleMode('');
       setLaunchSource('');
       openCase(record);
     } catch {
@@ -95,6 +104,7 @@ export default function Workspace() {
     setNotice('');
     setLaunchSource('');
     setRequestedScope('');
+    setTitleMode('');
   }
 
   async function copyReport() {
@@ -112,11 +122,26 @@ export default function Workspace() {
       <p>진단에서 저장한 과제를 이어서 진행하거나, 현장에서 발견한 문제를 새 사례로 기록하세요.</p>
       {sourceLabel(launchSource) && <p>안전진단에서 선택한 영역 · {sourceLabel(launchSource)}</p>}
     </header>
-    <section className="paper"><h2>새 사례 시작</h2>
+    <section className="paper"><h2>어떤 문제를 개선할까요?</h2>
+      <p>현장에서 겪은 문제와 비슷한 예시를 고르거나 제목을 직접 입력하세요.</p>
       <form onSubmit={create}>
-        <label className="note">사례 이름 또는 점검 범위<input required maxLength={100} disabled={!ready} value={requestedScope}
-          onChange={e => setRequestedScope(e.target.value)} placeholder="예: 교육 후 점검 행동이 반복해서 누락된 사례" /></label>
-        <button disabled={!ready || !requestedScope.trim()}>사례 만들기</button>
+        <fieldset className="assessment-fieldset" disabled={!ready}>
+          <legend>현장 문제 예시</legend>
+          <div className="assessment-choices case-example-choices">
+            {caseExamples.map(({title, description}) => <button type="button" key={title}
+              aria-pressed={titleMode === title} onClick={() => setTitleMode(title)}>
+              <strong>{title}</strong><span>{description}</span>
+            </button>)}
+          </div>
+          <button className="diagnosis-secondary" type="button" aria-expanded={titleMode === 'custom'} aria-controls="case-custom-title"
+            onClick={() => setTitleMode(titleMode === 'custom' ? '' : 'custom')}>다른 문제 직접 입력</button>
+          <div id="case-custom-title" hidden={titleMode !== 'custom'}>
+            <label className="note">개선할 문제 제목<input required={titleMode === 'custom'} maxLength={100} value={requestedScope}
+              onChange={e => setRequestedScope(e.target.value)} placeholder="예) 야간 교대 때 점검 결과가 전달되지 않음" /></label>
+          </div>
+        </fieldset>
+        <p className="assessment-hint">다음 화면에서 문제를 확인하고, 조치를 정한 뒤 효과를 기록합니다.</p>
+        <button className="diagnosis-primary" disabled={!ready || !(titleMode === 'custom' ? requestedScope.trim() : titleMode)}>개선 기록 시작하기</button>
       </form>
       <p role="status">{notice}</p>
     </section>
