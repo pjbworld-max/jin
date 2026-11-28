@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { readRecords, saveRecord } from '../lib/records.mjs';
 
@@ -13,7 +14,7 @@ export function Notes({ id, label, multiline = true, defaultValue = '' }) {
     try { saveRecord(id, text); setStatus('저장됨'); }
     catch { setStatus('저장할 수 없습니다. 작성 내용을 복사해 두세요.'); }
   }
-  return <label className="note">{label}
+  return <label className="note notebook-note">{label}
     {multiline ? <textarea value={value} onChange={update} rows={4} /> : <input value={value} onChange={update} />}
     <small role="status">{status}</small>
   </label>;
@@ -23,6 +24,12 @@ const tocLabels = {
   summary: '핵심 개념', question: '복습과 응용', observation: '사례와 관찰',
   lab: '적용 실습', appendix: '그림·표·부록', connections: '장 간 연결', research: '논문 주제 예시',
 };
+
+const learningStages = [
+  { id:'summary', label:'Summary' },
+  { id:'question', label:'Question' },
+  { id:'observation', label:'Observation' },
+];
 
 function ChapterContents({ sections }) {
   const [expanded, setExpanded] = useState('');
@@ -59,18 +66,41 @@ function ChapterContents({ sections }) {
   </aside>;
 }
 
-export default function Notebook({ chapter }) {
-  return <main className="reader">
-    <ChapterContents key={chapter.id} sections={chapter.sections} />
-    <article className="reading"><header className="hero"><p>제{chapter.id}장</p><h1>{chapter.title}</h1>
-      <p>작성 내용은 현재 브라우저에 저장됩니다.</p></header>
+function studyHtml(html) {
+  return html.replace(/<table\b[^>]*>/g, table => `<div class="notebook-table">${table}`)
+    .replace(/<\/table>/g, '</table></div>');
+}
+
+export default function Notebook({ chapter, previous, next }) {
+  return <main className="shell notebook">
+    <header className="hero notebook-hero">
+      <p><Link href="/library/">안전 학습 자료실</Link><span aria-hidden="true"> / </span>제{chapter.id}장</p>
+      <h1>{chapter.title}</h1>
+      <nav aria-label="학습 순서" className="notebook-stages">
+        {learningStages.map(({id, label}) => <a href={`#${id}`} key={id}>
+          <small>{label}</small><strong>{tocLabels[id]}</strong><span aria-hidden="true">→</span>
+        </a>)}
+      </nav>
+    </header>
+    <div className="reader">
+      <ChapterContents key={chapter.id} sections={chapter.sections} />
+      <article className="reading">
       {chapter.sections.map(section => <section key={section.id} id={section.id} className="paper">
         <h2>{section.title}</h2>
         {section.blocks.map((block, index) => block.field
           ? <Notes key={block.field} id={block.field} label={block.label} />
-          : <div className="content-block" key={index} dangerouslySetInnerHTML={{__html: block.html}} />)}
-        {section.id === 'lab' && <Notes id={`ch${chapter.id}:lab-note`} label="실습 기록과 다음 조치" />}
+          : <div className="content-block" key={index} dangerouslySetInnerHTML={{__html: studyHtml(block.html)}} />)}
+        {section.id === 'lab' && <>
+          <p className="notebook-save-note">작성 내용은 현재 브라우저에 자동 저장됩니다.</p>
+          <Notes id={`ch${chapter.id}:lab-note`} label="실습 기록과 다음 조치" />
+        </>}
       </section>)}
-    </article>
+      <nav className="chapter-neighbors" aria-label="장 이동">
+        {previous && <Link href={`/chapters/${previous.id}/`}><span>← 이전 장 · 제{previous.id}장</span><strong>{previous.title}</strong></Link>}
+        {next && <Link href={`/chapters/${next.id}/`}><span>다음 장 · 제{next.id}장 →</span><strong>{next.title}</strong></Link>}
+        <Link href="/library/" className="chapter-library-return">자료실 전체 목록</Link>
+      </nav>
+      </article>
+    </div>
   </main>;
 }

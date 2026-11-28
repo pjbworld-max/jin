@@ -40,7 +40,8 @@ export default function Dashboard() {
   const counts = catalog.map(ch => [ch, Object.keys(data.entries).filter(k => k.startsWith(`ch${ch.id}:`)).length]);
   const diagnosis = assess(decodeAssessment(data.entries[assessmentKey]));
   const cases = listCases(data.entries);
-  return <main className="shell"><h1>기록과 백업</h1><p>현재 브라우저에 작성한 학습·진단 기록을 확인하세요.</p>
+  return <main className="shell"><header className="hero"><p>학습과 진단 기록</p><h1>기록과 백업</h1>
+    <p>현재 브라우저에 작성한 학습·진단 기록을 확인하세요.</p></header>
     <section className="paper"><h2>안전관리시스템 자가점검</h2>
       <p>평가 가능 {diagnosis.assessed}/{diagnosis.size}항목 · 종합 점수 {diagnosis.total === null ? '미산출' : `${diagnosis.total}/100`}</p>
       <Link href="/assessment/">안전진단 열기</Link>

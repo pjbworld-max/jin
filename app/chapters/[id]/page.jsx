@@ -18,5 +18,6 @@ export default async function ChapterPage({ params }) {
   const item = catalog.find(ch => String(ch.id) === id);
   if (!item) notFound();
   const chapter = JSON.parse(await readFile(join(process.cwd(), 'content', `chapter-${id}.json`), 'utf8'));
-  return <Notebook chapter={chapter} />;
+  const index = catalog.indexOf(item);
+  return <Notebook chapter={chapter} previous={catalog[index - 1]} next={catalog[index + 1]} />;
 }
