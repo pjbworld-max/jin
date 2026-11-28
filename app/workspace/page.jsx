@@ -175,7 +175,7 @@ export default function Workspace() {
         <div key={key}><dt>{label}</dt><dd>{active.values[key]?.trim() || '미입력'}</dd></div>)}</dl>
       <div className="actions"><button onClick={copyReport}>기록 텍스트 복사</button>
         <button onClick={() => setShowReport(!showReport)}>{showReport ? '텍스트 접기' : '전체 기록 보기'}</button>
-        <Link href="/dashboard/">JSON 백업</Link></div>
+        <Link href="/dashboard/#transfer-records">전체 기록 파일로 보관</Link></div>
       <p role="status">{notice}</p>
       {showReport && <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(active, sourceLabel(active.source, active))}/>}
     </section>

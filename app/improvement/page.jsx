@@ -126,6 +126,6 @@ export default function Improvement() {
         </article>;
       })}</div>
     </section>}
-    <p><Link href="/workspace/">개선과제를 자세히 작성하기</Link> · <Link href="/dashboard/">기록 백업</Link></p>
+    <p><Link href="/workspace/">개선과제를 자세히 작성하기</Link> · <Link href="/dashboard/">내 기록 보기</Link></p>
   </main>;
 }

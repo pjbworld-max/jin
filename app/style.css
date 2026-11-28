@@ -329,3 +329,11 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .score-pending{padding-inline-start:20px}.score-pending li+li{margin-top:8px}
 .score-pending li>span{display:block;font-size:.83rem;font-weight:750;color:var(--amber)}
 .score-pending button{text-align:start;padding-inline:0}
+.records-local{padding:10px 14px;border-radius:8px;background:var(--blue-soft)}
+.records-local a{display:inline-block;margin-inline-start:6px;font-weight:700}
+.my-records .case-list small{display:block;color:var(--muted)}
+.my-records .case-list:empty{display:none}
+.record-transfer{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.record-transfer>div{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f3f8fd}
+.record-transfer h3{margin:0}.record-transfer p{margin:7px 0}
+.record-transfer input[type=file]{max-width:100%}

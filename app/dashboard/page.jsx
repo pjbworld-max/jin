@@ -6,16 +6,22 @@ import catalog from '../../content/catalog.json';
 import { empty, readRecords, validate, writeRecords } from '../../lib/records.mjs';
 import { assess, assessmentKey, decodeAssessment } from '../../lib/assessment.mjs';
 import { caseProgress, listCases } from '../../lib/cases.mjs';
+import { decodeImprovement, improvementKey, summarizeImprovement } from '../../lib/improvement.mjs';
 
 export default function Dashboard() {
   const [data, setData] = useState(empty);
   const [incoming, setIncoming] = useState(null);
   const [message, setMessage] = useState('');
-  useEffect(() => setData(readRecords()), []);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setData(readRecords());
+    setReady(true);
+  }, []);
   function download() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(readRecords(), null, 2)], {type: 'application/json'}));
     const link = document.createElement('a');
-    link.href = url; link.download = '안전관리-학습기록.json'; link.click();
+    link.href = url; link.download = '안전나침반-내-기록.json'; link.click();
+    setMessage('기록 파일을 내려받았습니다. 파일은 브라우저의 다운로드 목록에서 찾을 수 있습니다.');
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
   async function preview(event) {
@@ -24,46 +30,88 @@ export default function Dashboard() {
     event.target.value = '';
     if (!file) return;
     try {
-      if (file.size > 5_000_000) throw new Error('백업 파일 크기가 5MB를 넘습니다.');
+      if (file.size > 5_000_000) throw new Error('기록 파일은 5MB까지 가져올 수 있습니다.');
       setIncoming(validate(JSON.parse(await file.text())));
-      setMessage('파일을 확인했습니다. 적용할 내용을 아래에서 검토하세요.');
-    } catch (error) { setMessage(error.message); }
+      setMessage('파일을 읽었습니다. 추가할 기록 수를 확인하세요.');
+    } catch { setMessage(file.size > 5_000_000
+      ? '기록 파일은 5MB까지 가져올 수 있습니다.'
+      : '파일을 읽을 수 없습니다. 안전나침반에서 내려받은 기록 파일을 선택하세요.'); }
   }
   function merge() {
     try {
       const current = readRecords();
+      const added = Object.keys(incoming.entries).filter(id => !Object.hasOwn(current.entries, id)).length;
       const merged = {...current, entries: {...incoming.entries, ...current.entries}};
       writeRecords(merged); setData(merged); setIncoming(null);
-      setMessage('기록을 추가했습니다. 같은 항목의 현재 기록을 유지했습니다.');
-    } catch (error) { setMessage(error.message); }
+      setMessage(`기록 ${added}개를 가져왔습니다.`);
+    } catch { setMessage('기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.'); }
   }
-  const counts = catalog.map(ch => [ch, Object.keys(data.entries).filter(k => k.startsWith(`ch${ch.id}:`)).length]);
-  const diagnosis = assess(decodeAssessment(data.entries[assessmentKey]));
+  const entryIds = Object.keys(data.entries);
+  const notes = catalog.map(ch => [ch, entryIds.filter(k => k.startsWith(`ch${ch.id}:`) && data.entries[k].trim()).length])
+    .filter(([,count]) => count);
+  const current = decodeAssessment(data.entries[assessmentKey]);
+  const diagnosis = assess(current);
+  const hasAnswers = diagnosis.rows.some(row => row.answered);
+  const comparison = summarizeImprovement(decodeImprovement(data.entries[improvementKey]));
   const cases = listCases(data.entries);
-  return <main className="shell"><header className="hero"><p>학습과 진단 기록</p><h1>기록과 백업</h1>
-    <p>현재 브라우저에 작성한 학습·진단 기록을 확인하세요.</p></header>
-    <section className="paper"><h2>안전관리시스템 자가점검</h2>
-      <p>평가 가능 {diagnosis.assessed}/{diagnosis.size}항목 · 종합 점수 {diagnosis.total === null ? '미산출' : `${diagnosis.total}/100`}</p>
-      <Link href="/assessment/">안전진단 열기</Link>
-      {' · '}<Link href="/improvement/">목표 점수와 진단 변화</Link>
+  const incomingIds = incoming ? Object.keys(incoming.entries) : [];
+  const newCount = incomingIds.filter(id => !Object.hasOwn(data.entries, id)).length;
+  return <main className="shell my-records">
+    <header className="hero"><h1>내 기록</h1>
+      <p>작성하던 진단을 이어가거나, 저장한 개선과제와 학습 메모를 다시 열 수 있습니다.</p>
+    </header>
+    <p className="records-local">기록은 지금 사용하는 브라우저에 자동으로 저장됩니다. <a href="#transfer-records">다른 기기로 기록 옮기기</a></p>
+    <section className="paper"><h2>내 안전진단</h2>
+      {ready && (hasAnswers ? <>
+        {current.scope && <p><strong>{current.scope}</strong></p>}
+        <p>{diagnosis.assessed}/{diagnosis.size}문항 평가됨
+          {diagnosis.total !== null ? ` · 종합 점수 ${diagnosis.total}/100`
+            : diagnosis.scoredOnly !== null ? ` · 참고 점수 ${diagnosis.scoredOnly}/100` : ''}</p>
+      </> : <p>아직 답한 진단 문항이 없습니다.</p>)}
+      {comparison.baseline !== null && <p>저장한 기준 점수 <strong>{comparison.baseline}점</strong>
+        {comparison.recent !== null && ` · 재진단 ${comparison.recent}점`}</p>}
+      <div className="actions"><Link className="cta" href={hasAnswers ? '/assessment/#resume' : '/assessment/'}>
+        {diagnosis.total !== null ? '진단 결과 보기' : hasAnswers ? '자가진단 이어하기' : '자가진단 시작하기'}</Link>
+        {hasAnswers && diagnosis.total === null && <Link href="/assessment/#assessment-results">현재 결과 보기</Link>}
+        <Link href="/improvement/">점수 변화 보기</Link>
+      </div>
     </section>
-    <section className="paper"><h2>개선과제</h2>
-      {!cases.length && <p>아직 작성한 사례가 없습니다.</p>}
+    <section className="paper"><h2>저장한 개선과제</h2>
+      {ready && !cases.length && <p>자가진단 결과에서 할 일을 저장하면 여기에 나타납니다.</p>}
       <ul className="case-list">{cases.map(record => <li key={record.id}>
-        <Link href={`/workspace/?case=${record.id}`}>{record.scope}</Link>
+        <div><Link href={`/workspace/?case=${record.id}`}>{record.values.action?.trim() || record.scope}</Link>
+          {record.values.action?.trim() && <small>{record.scope}</small>}</div>
         <span>{caseProgress(record).status}</span>
       </li>)}</ul>
-      <Link href="/workspace/">개선과제 작업공간</Link>
+      <Link href="/workspace/">개선과제 열기</Link>
     </section>
-    <section className="paper"><h2>기록 백업과 가져오기</h2>
-      <div className="actions"><button onClick={download}>JSON 백업 내려받기</button>
-      <label>백업 선택 <input type="file" accept=".json,application/json" onChange={preview}/></label></div>
+    <section className="paper"><h2>학습 메모</h2>
+      {ready && !notes.length && <p>서브노트에 답안이나 실습 기록을 쓰면 해당 장이 여기에 표시됩니다.</p>}
+      {notes.length > 0 && <ul className="case-list">{notes.map(([ch,count]) =>
+        <li key={ch.id}><Link href={`/chapters/${ch.id}/`}>제{ch.id}장 {ch.title}</Link><span>{count}개</span></li>)}</ul>}
+      <Link href="/library/">서브노트 찾기</Link>
+    </section>
+    <section className="paper" id="transfer-records"><h2>기록 파일로 보관·옮기기</h2>
+      <p>휴대폰이나 다른 브라우저에서도 이어서 하려면, 이곳에서 기록을 파일로 내려받아 옮긴 뒤 안전나침반에서 다시 가져오세요.</p>
+      <div className="record-transfer">
+        <div><h3>1. 이 기기에서 파일로 저장</h3>
+          <p>자가진단, 비교 점수, 개선과제, 학습·연구 기록을 한 파일로 보관합니다.</p>
+          <button type="button" disabled={!ready || !entryIds.length} onClick={download}>기록 파일 내려받기</button>
+          {ready && !entryIds.length && <p className="assessment-hint">내려받을 기록이 아직 없습니다.</p>}
+        </div>
+        <div><h3>2. 옮긴 기기에서 파일 열기</h3>
+          <p>받아 둔 기록 파일을 고르면 추가할 기록 수가 표시됩니다.</p>
+          <label className="note">가져올 기록 파일<input type="file" accept=".json,application/json" onChange={preview}/></label>
+        </div>
+      </div>
       <p role="status">{message}</p>
-      {incoming && <div><p>가져올 기록 {Object.keys(incoming.entries).length}개 · 같은 항목은 현재 기록을 유지합니다.</p>
-      <button onClick={merge}>기록 추가</button> <button onClick={() => setIncoming(null)}>취소</button></div>}
+      {incoming && <div className="score-readiness"><p>추가할 기록 <strong>{newCount}개</strong> · 이미 있는 기록 {incomingIds.length - newCount}개</p>
+        {incomingIds.length > newCount && <p>같은 항목은 이 브라우저에 있는 기록을 유지합니다.</p>}
+        <div className="actions">
+          <button className="diagnosis-primary" disabled={newCount === 0} onClick={merge}>이 브라우저에 추가</button>
+          <button className="diagnosis-secondary" onClick={() => {setIncoming(null); setMessage('');}}>닫기</button>
+        </div>
+      </div>}
     </section>
-    <section className="paper"><h2>장별 작성 현황</h2><p>기록이 있는 장 {counts.filter(([, count]) => count).length} / 16</p>
-      <table><thead><tr><th>장</th><th>기록</th></tr></thead><tbody>{counts.map(([ch,count]) =>
-        <tr key={ch.id}><td><Link href={`/chapters/${ch.id}/`}>제{ch.id}장 {ch.title}</Link></td><td>{count ? `${count}개` : '미입력'}</td></tr>)}</tbody></table>
-    </section></main>;
+  </main>;
 }

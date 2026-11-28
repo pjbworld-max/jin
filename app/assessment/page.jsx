@@ -314,7 +314,7 @@ export default function Assessment() {
           return <li key={id}><button className="diagnosis-secondary" onClick={() => openQuestion(id)}>{i+1}. {item.question} · {answerLabels[record.answers[id]] || '미응답'}</button></li>;
         })}</ol>
       </article>)}</div>
-      <div className="actions"><Link className="cta" href="/improvement/">목표 설정과 개선 체크리스트</Link><button onClick={copy}>결과 복사</button><button onClick={download}>결과 내려받기</button><Link href="/dashboard/">전체 기록 백업</Link></div>
+      <div className="actions"><Link className="cta" href="/improvement/">목표 설정과 개선 체크리스트</Link><button onClick={copy}>결과 복사</button><button onClick={download}>결과 내려받기</button><Link href="/dashboard/#transfer-records">전체 기록 파일로 보관</Link></div>
       <p role="status">{copyStatus}</p>
       <details open={copyStatus.startsWith('자동 복사') || undefined}><summary>결과 텍스트 보기</summary><textarea className="assessment-report" aria-label="진단 결과 텍스트" readOnly value={report} /></details>
       </details>
