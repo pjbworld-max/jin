@@ -95,6 +95,7 @@ assert.equal(glossaryForChapter(12).abbreviations.find(({label}) => label === 'J
 assert.equal(new Set(safetyNews.map(item => item.id)).size, safetyNews.length);
 for (const item of safetyNews) {
   assert.ok(newsTopics[item.topic] && catalog.some(chapter => chapter.id === item.chapter));
+  assert.ok((item.relatedTopics ?? []).every(topic => newsTopics[topic] && topic !== item.topic));
   assert.ok(item.templates.length && item.templates.every(template => assessmentTemplates.some(({id}) => id === template)));
   assert.ok(item.facts && item.question && item.evidence && item.published);
   assert.ok(!item.occurred || item.occurred <= item.published);
@@ -102,6 +103,8 @@ for (const item of safetyNews) {
 for (const {href} of [...safetyNews, ...officialNewsSources]) assert.equal(new URL(href).protocol, 'https:');
 assert.equal(filterSafetyNews()[0].id, 'winter-construction-2026');
 assert.deepEqual(filterSafetyNews({topic:'fire', template:'drill', query:'연쇄 추돌'}).map(({id}) => id), ['ready-korea-tunnel-2026']);
+assert.equal(filterSafetyNews({topic:'training',template:'drill'}).length, 4);
+assert.equal(filterSafetyNews({topic:'training',query:'안전한국훈련'}).length, 3);
 assert.equal(filterSafetyNews({topic:'disaster', template:'maintenance'}).length, 0);
 assert.throws(() => validate({schema:'legacy',entries:{}}));
 const diagnosis = blankAssessment();

@@ -68,6 +68,7 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 .news-card[data-topic="industry"]{--card-accent:#87400d;--card-soft:#fff0da}
 .news-card[data-topic="fire"]{--card-accent:#94364d;--card-soft:#fcecf0}
 .news-card[data-topic="disaster"]{--card-accent:#28578e;--card-soft:#eaf2fd}
+.news-card[data-topic="training"]{--card-accent:#4e448c;--card-soft:#eeecfa}
 .news-card p{margin:0;line-height:1.6}
 .news-card h3{margin:8px 0 5px;font-size:1.16rem;word-break:keep-all}
 .news-meta{color:var(--muted);font-size:.8rem}
