@@ -30,14 +30,22 @@ export default function Resume() {
         <p className="compass-kicker">공공기관·사업체 근로자를 위한 자가점검</p>
         <h1>안전나침반</h1>
         <p className="compass-tagline">우리 일터의 안전, 어디부터 바꿀까요?</p>
-        <p>점검 범위를 고르고 한 문항씩 답하면, 현장에서 해볼 일 한 가지를 제안합니다.</p>
+        <p className="compass-description">
+          <span>점검 범위를 고르고 한 문항씩 답하세요.</span>
+          <span>결과에서 현장 개선 조치 한 가지를 제안합니다.</span>
+        </p>
       </div>
       <div className="compass-score-panel">
-        <div className="compass-visual">
-          <div className="compass-orbit" aria-hidden="true"><i/><i/><i/></div>
-          <div className="compass-score">
-            <span>현재 자가진단</span><strong>{diagnosis?.total ?? '—'}<small> / 100</small></strong>
-            <span>{evaluated}/{diagnosis?.size ?? 18}항목 평가</span>
+        <div className="compass-score">
+          <div className="compass-visual">
+            <div className="compass-orbit" aria-hidden="true"><i/><i/><i/></div>
+            <strong aria-label={diagnosis?.total == null ? '종합 점수 산출 전' : `${diagnosis.total}점, 100점 만점`}>
+              {diagnosis?.total ?? '—'}<small> / 100</small>
+            </strong>
+          </div>
+          <div className="compass-score-caption">
+            <span>현재 자가진단</span>
+            <small>{evaluated}/{diagnosis?.size ?? 18}항목 평가</small>
             <ScoreLevelBadge score={diagnosis?.total} />
           </div>
         </div>
