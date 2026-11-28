@@ -9,6 +9,7 @@ import {assess, assessmentKey, decodeAssessment} from '../../lib/assessment.mjs'
 import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords} from '../../lib/records.mjs';
+import {ScoreLevelBadge} from '../assessment/score-level';
 
 export default function Resume() {
   const [latest, setLatest] = useState(null);
@@ -50,7 +51,8 @@ export default function Resume() {
         <div className="compass-orbit" aria-hidden="true"><i/><i/><i/></div>
         <div className="compass-score">
           <span>현재 자가진단</span><strong>{diagnosis?.total ?? '—'}<small> / 100</small></strong>
-          <span>{evaluated}/18항목 평가</span>
+          <span>{evaluated}/{diagnosis?.size ?? 18}항목 평가</span>
+          <ScoreLevelBadge score={diagnosis?.total} />
         </div>
       </div>
     </header>

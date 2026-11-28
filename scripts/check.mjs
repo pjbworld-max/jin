@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
-import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, restartAssessment, scopeOptions} from '../lib/assessment.mjs';
+import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentScoreLevel, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, restartAssessment, scopeOptions} from '../lib/assessment.mjs';
 import {caseKey, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase} from '../lib/cases.mjs';
 import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
@@ -74,6 +74,9 @@ assert.deepEqual(filterSafetyNews({topic:'fire', template:'drill', query:'연쇄
 assert.equal(filterSafetyNews({topic:'disaster', template:'maintenance'}).length, 0);
 assert.throws(() => validate({schema:'legacy',entries:{}}));
 const diagnosis = blankAssessment();
+assert.deepEqual([0,49,50,69,70,84,85,100].map(score => assessmentScoreLevel(score)?.label),
+  ['심각','심각','경계','경계','주의','주의','관심','관심']);
+for (const score of [null,undefined,-1,101,NaN,'85']) assert.equal(assessmentScoreLevel(score), null);
 assert.equal(assess(diagnosis).size, 18);
 const assessmentItems = domains.flatMap(domain => domain.items);
 for (const {question, check, example, sources} of assessmentItems) {
@@ -96,6 +99,7 @@ assert.deepEqual(quickRestored.evidenceChecks['training-2'], ['followup']);
 assert.equal(assess(quickRestored).assessed, 1);
 assert.equal(diagnosisContext(quickRestored, 'training').items[2].evidence, '교육 후 실제 작업 수행 관찰');
 assert.match(reportText(quickRestored, assess(quickRestored)), /교육 후 실제 작업 수행 관찰/);
+assert.doesNotMatch(reportText(quickRestored, assess(quickRestored)), /자가진단 개선 단계/);
 quickRestored.evidenceChecks['training-2'] = [];
 assert.equal(assess(quickRestored).rows.find(row => row.id === 'training').missingEvidence, 1);
 for (const domain of domains) {
@@ -106,6 +110,7 @@ for (const domain of domains) {
 }
 const backup = validate({schema:'safety-notes-next/v1',entries:{[assessmentKey]:JSON.stringify(diagnosis)}});
 assert.equal(assess(decodeAssessment(backup.entries[assessmentKey])).total, 100);
+assert.match(reportText(diagnosis, assess(diagnosis)), /자가진단 개선 단계: 관심 \(85~100점\)/);
 diagnosis.answers['lead-1'] = '0';
 assert.equal(assess(diagnosis).rows[0].score, 67);
 assert.equal(assess(diagnosis).total, 94);

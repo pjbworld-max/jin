@@ -419,6 +419,30 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .score-readiness{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--blue-soft)}
 .score-readiness p{margin:3px 0}.score-readiness p strong{color:var(--blue)}
 .score-readiness details{background:var(--paper)}
+[data-score-level="monitor"]{--score-ink:#125947;--score-soft:#dff5ea;--score-line:#3a967e}
+[data-score-level="caution"]{--score-ink:#664700;--score-soft:#fff2c5;--score-line:#ad7a06}
+[data-score-level="alert"]{--score-ink:#783708;--score-soft:#ffead9;--score-line:#c06024}
+[data-score-level="critical"]{--score-ink:#84223c;--score-soft:#fde9ee;--score-line:#b84a62}
+.score-level-badge,.score-strip .score-level-badge,.compass-score .score-level-badge{display:inline-flex;align-items:center;justify-content:center;gap:.45em;width:max-content;max-width:100%;padding:3px 9px;border-radius:6px;background:var(--score-soft);color:var(--score-ink);font-size:.86rem;font-weight:750;line-height:1.5}
+.compass-score .score-level-badge{justify-self:center;margin-top:4px}
+.score-level-mark{width:.58em;height:.58em;background:currentColor;border-radius:50%;flex:none}
+[data-score-level="critical"]>.score-level-mark{position:relative;width:.8em;height:.6em;border-radius:.38em .38em .16em .16em;box-shadow:0 .18em 0 -.04em currentColor}
+[data-score-level="critical"]>.score-level-mark::before{content:"";position:absolute;left:50%;top:-.29em;width:.09em;height:.19em;background:currentColor;box-shadow:-.47em .23em 0 0 currentColor,.47em .23em 0 0 currentColor}
+.score-readiness[data-score-level]{background:var(--score-soft);border-color:var(--score-line);padding:clamp(12px,2.4vw,20px)}
+.score-level-result{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px 12px;margin-bottom:5px}
+.score-level-result>span{color:var(--muted);font-size:.88rem}
+.score-level-number{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.score-level-number>strong{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;color:var(--score-ink);font-variant-numeric:tabular-nums}
+.score-level-number>strong small{font-size:.43em;font-weight:650}
+.score-level-number .score-level-badge{border:1px solid var(--score-line);background:#fff9;font-size:1rem}
+.score-level-guide{margin-top:14px;padding:10px 12px;background:#fff;border-radius:8px}
+.score-readiness .score-level-guide-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 7px}
+.score-level-guide small,.score-level-pending{color:var(--muted)}
+.score-level-scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px;padding:0;list-style:none}
+.score-level-scale li{display:grid;align-content:start;padding:5px 7px;border:1px solid transparent;border-top:3px solid var(--score-line);border-radius:5px;background:var(--score-soft);color:var(--score-ink);font-size:.82rem;line-height:1.45}
+.score-level-scale li[aria-current="true"]{border-color:var(--score-line);box-shadow:inset 0 0 0 1px var(--score-line)}
+.score-level-scale li small{color:inherit;font-weight:700}
+@media(max-width:360px){.score-level-scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .score-pending{padding-inline-start:20px}.score-pending li+li{margin-top:8px}
 .score-pending li>span{display:block;font-size:.83rem;font-weight:750;color:var(--amber)}
 .score-pending button{text-align:start;padding-inline:0}

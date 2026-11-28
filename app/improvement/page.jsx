@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {assess, assessmentKey, assessmentTemplateLabel, blankAssessment, decodeAssessment} from '../../lib/assessment.mjs';
 import ScoreStatus from '../assessment/score-status';
+import {ScoreLevelBadge} from '../assessment/score-level';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, lessons, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords, saveRecord} from '../../lib/records.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
@@ -67,9 +68,9 @@ export default function Improvement() {
       {plan.baseline && <p>점검 범위 <strong>{plan.baseline.scope}</strong> · 기준일 {plan.baseline.date || '미입력'}{plan.recent && ` · 재진단일 ${plan.recent.date || '미입력'}`}</p>}
       {plan.baseline && <p>문항 양식 · {assessmentTemplateLabel(plan.baseline)}</p>}
       <div className="score-strip">
-        <div><span>기준 점수</span><strong>{result.baseline ?? '등록 전'}</strong></div>
+        <div><span>기준 점수</span><strong>{result.baseline ?? '등록 전'}</strong><ScoreLevelBadge score={result.baseline} /></div>
         <div><span>목표 점수</span><strong>{plan.target ?? '설정 전'}</strong></div>
-        <div><span>재진단 점수</span><strong>{result.recent ?? '등록 전'}</strong></div>
+        <div><span>재진단 점수</span><strong>{result.recent ?? '등록 전'}</strong><ScoreLevelBadge score={result.recent} /></div>
         <div><span>기준 대비</span><strong>{result.change === null ? '비교 대기' : (result.change > 0 ? '+' : '') + result.change + '점'}</strong></div>
       </div>
       {result.achieved !== null && <p><strong>{result.achieved ? '자가진단 목표 도달' : '목표까지 ' + (plan.target - result.recent) + '점'}</strong> · 같은 범위의 자가진단 점수 비교입니다.</p>}
