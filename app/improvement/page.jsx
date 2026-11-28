@@ -9,6 +9,7 @@ import {actionHorizons, actionStatuses, captureDiagnosis, decodeImprovement, emp
 import {readRecords, saveRecord} from '../../lib/records.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {fieldMeasure} from '../../lib/follow-up.mjs';
+import {fruitNotice, recordFruits} from '../../lib/rewards.mjs';
 
 function ActionTiming({ name, item, onChange }) {
   const horizon = actionHorizons.find(option => option.id === item.horizon);
@@ -49,6 +50,7 @@ export default function Improvement() {
   const [plan, setPlan] = useState(emptyImprovement);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState('');
+  const [checklistNotice, setChecklistNotice] = useState('');
   const [target, setTarget] = useState('');
   const [cases, setCases] = useState([]);
   const [current, setCurrent] = useState(blankAssessment);
@@ -69,13 +71,14 @@ export default function Improvement() {
     setReady(true);
   }, []);
 
-  function update(next, message) {
+  function update(next, message, rewards) {
+    const showNotice = rewards ? setChecklistNotice : setNotice;
     try {
-      saveRecord(improvementKey, JSON.stringify(next));
+      const fruit = saveRecord(improvementKey, JSON.stringify(next), entries => recordFruits(entries, rewards ?? []));
       setPlan(next);
-      setNotice(message);
+      showNotice([message, fruitNotice(fruit)].filter(Boolean).join(' '));
     } catch {
-      setNotice('저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
+      showNotice('저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
     }
   }
 
@@ -89,8 +92,13 @@ export default function Improvement() {
   }
 
   function setItem(id, item) {
-    const checklist = {...plan.checklist, [id]:normalizeChecklistItem(item)};
-    update({...plan, checklist}, '체크리스트를 저장했습니다.');
+    const normalized = normalizeChecklistItem(item);
+    const checklist = {...plan.checklist, [id]:normalized};
+    const previous = plan.checklist[id];
+    const rewards = [];
+    if (normalized.done && !previous?.done) rewards.push({kind:'action', ref:id});
+    if (normalized.done && normalized.effect.trim() && !previous?.effect.trim()) rewards.push({kind:'check', ref:id});
+    update({...plan, checklist}, '체크리스트를 저장했습니다.', rewards);
   }
 
   const trackedCases = plan.baseline ? cases.filter(record => record.scope === plan.baseline.scope.trim() && record.template === plan.baseline.template) : cases;
@@ -159,6 +167,7 @@ export default function Improvement() {
       </ul>
     </section>}
     <section className="paper" id="improvement-checklist"><h2>개선 체크리스트</h2>
+      <p role="status" className={checklistNotice.includes('안전 열매') ? 'fruit-earned' : undefined} hidden={!checklistNotice}>{checklistNotice}</p>
       {ready && !plan.baseline && <p>자가진단 결과를 기준 점수로 저장하면 점검 범위에 맞는 체크리스트가 표시됩니다. <a href="#diagnosis-comparison">기준 점수 확인하기</a></p>}
       {plan.baseline && <>
       <p>개선계획 범위 · <strong>{plan.baseline.scope}</strong></p>

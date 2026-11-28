@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {fruitBalance, mergeFruitClaims, recordFruits, rewardsKey} from '../lib/rewards.mjs';
 import {feedbackConfig, hasFeedbackSession, makeFeedbackSession, readFeedbackForm, sessionSeconds, validPassword} from '../lib/feedback-server.mjs';
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
@@ -14,6 +15,15 @@ import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
 const catalog = content('catalog.json');
+const rewardEntries = {};
+const rewardToday = new Date('2026-11-28T14:59:00Z');
+const rewardTomorrow = new Date('2026-11-28T15:00:00Z');
+assert.equal(recordFruits(rewardEntries, [{kind:'diagnosis'},{kind:'feedback'}], rewardToday), 4);
+assert.equal(recordFruits(rewardEntries, [{kind:'diagnosis'},{kind:'feedback'}], rewardToday), 0);
+assert.equal(recordFruits(rewardEntries, [{kind:'action',ref:'training'},{kind:'check',ref:'training'}], rewardToday), 3);
+assert.equal(recordFruits(rewardEntries, [{kind:'action',ref:'training'},{kind:'feedback'}], rewardTomorrow), 1);
+assert.equal(fruitBalance(validate({schema:'safety-notes-next/v1',entries:rewardEntries}).entries).count, 8);
+assert.equal(mergeFruitClaims(rewardEntries[rewardsKey], rewardEntries[rewardsKey]), rewardEntries[rewardsKey]);
 const feedbackTestEnv = {
   UPSTASH_REDIS_REST_URL:'https://test.invalid',
   UPSTASH_REDIS_REST_TOKEN:'test-token',

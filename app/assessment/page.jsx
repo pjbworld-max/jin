@@ -9,6 +9,7 @@ import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, hasAssessmentInput, reportText, restartAssessment } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
+import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
 
 const responseStates = {'0':'unimplemented', '1':'partial', '2':'checked', unknown:'deferred'};
 const answerChoices = [['2','예'],['0','아니요'],['1','일부만'],['unknown','모르겠어요']];
@@ -127,11 +128,15 @@ export default function Assessment() {
   }
 
   function update(next) {
-    setRecord(next);
+    const earnedEvent = !next.rewardCounted && next.scope.trim() && assess(next).total !== null;
+    const saved = earnedEvent ? {...next,rewardCounted:true} : next;
     try {
-      saveRecord(assessmentKey, JSON.stringify(next));
-      setStatus('이 브라우저에 저장했습니다.');
+      const fruit = saveRecord(assessmentKey, JSON.stringify(saved), entries =>
+        earnedEvent ? recordFruits(entries, [{kind:'diagnosis'}]) : 0);
+      setRecord(saved);
+      setStatus(['이 브라우저에 저장했습니다.', fruitNotice(fruit)].filter(Boolean).join(' '));
     } catch {
+      setRecord(next);
       setStatus('브라우저에 저장하지 못했습니다. 결과 텍스트를 복사하거나 내려받으세요.');
     }
   }
@@ -298,6 +303,7 @@ export default function Assessment() {
     {!restart && view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
       <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'} · {answered}/{result.size}문항 응답</p>
       <ScoreStatus result={result} openQuestion={openQuestion} />
+      {status.includes('안전 열매') && <p className="fruit-earned" role="status">{status}</p>}
       {result.total !== null && record.scope.trim() && <Link href="/improvement/#diagnosis-comparison">비교할 점수로 등록하기 →</Link>}
       <FollowUp items={followUpItems} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
         openQuestion={openQuestion} chooseScope={() => open('scope')} />

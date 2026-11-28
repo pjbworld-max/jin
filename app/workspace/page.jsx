@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
 import { useEffect, useState } from 'react';
 import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
 import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, hasVerification, listCases, makeCase } from '../../lib/cases.mjs';
@@ -90,9 +91,13 @@ export default function Workspace() {
     }
     setActive(next);
     try {
-      saveRecord(caseKey(next.id), JSON.stringify(next));
+      const rewards = [];
+      if (next.focus && next.kind === 'action' && next.actionDone && next.values.action?.trim() &&
+          !(active.actionDone && active.values.action?.trim())) rewards.push({kind:'action',ref:next.id});
+      if (caseProgress(next).complete && !caseProgress(active).complete) rewards.push({kind:'check',ref:next.id});
+      const fruit = saveRecord(caseKey(next.id), JSON.stringify(next), entries => recordFruits(entries, rewards));
       setCases(listCases(readRecords().entries));
-      setNotice('저장됨');
+      setNotice(['저장됨', fruitNotice(fruit)].filter(Boolean).join(' · '));
     } catch {
       setNotice('브라우저에 저장하지 못했습니다. 화면을 닫기 전에 결과를 복사하세요.');
     }

@@ -7,6 +7,8 @@ import { empty, readRecords, validate, writeRecords } from '../../lib/records.mj
 import { assess, assessmentKey, decodeAssessment } from '../../lib/assessment.mjs';
 import { caseProgress, listCases } from '../../lib/cases.mjs';
 import { decodeImprovement, improvementKey, summarizeImprovement } from '../../lib/improvement.mjs';
+import { additionalFruitClaims, mergeFruitClaims, rewardsKey } from '../../lib/rewards.mjs';
+import RewardCard from '../reward-card';
 
 export default function Dashboard() {
   const [data, setData] = useState(empty);
@@ -42,6 +44,9 @@ export default function Dashboard() {
       const current = readRecords();
       const added = Object.keys(incoming.entries).filter(id => !Object.hasOwn(current.entries, id)).length;
       const merged = {...current, entries: {...incoming.entries, ...current.entries}};
+      if (incoming.entries[rewardsKey]) {
+        merged.entries[rewardsKey] = mergeFruitClaims(current.entries[rewardsKey], incoming.entries[rewardsKey]);
+      }
       writeRecords(merged); setData(merged); setIncoming(null);
       setMessage(`기록 ${added}개를 가져왔습니다.`);
     } catch { setMessage('기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.'); }
@@ -56,11 +61,13 @@ export default function Dashboard() {
   const cases = listCases(data.entries);
   const incomingIds = incoming ? Object.keys(incoming.entries) : [];
   const newCount = incomingIds.filter(id => !Object.hasOwn(data.entries, id)).length;
+  const newFruitClaims = incoming ? additionalFruitClaims(data.entries[rewardsKey], incoming.entries[rewardsKey]).length : 0;
   return <main className="shell my-records">
     <header className="hero"><h1>내 기록</h1>
       <p>작성하던 진단을 이어가거나, 저장한 개선과제와 학습 메모를 다시 열 수 있습니다.</p>
     </header>
     <p className="records-local">기록은 지금 사용하는 브라우저에 자동으로 저장됩니다. <a href="#transfer-records">다른 기기로 기록 옮기기</a></p>
+    <RewardCard entries={data.entries} />
     <section className="paper"><h2>내 안전진단</h2>
       {ready && (hasAnswers ? <>
         {current.scope && <p><strong>{current.scope}</strong></p>}
@@ -108,7 +115,8 @@ export default function Dashboard() {
       {incoming && <div className="score-readiness"><p>추가할 기록 <strong>{newCount}개</strong> · 이미 있는 기록 {incomingIds.length - newCount}개</p>
         {incomingIds.length > newCount && <p>같은 항목은 이 브라우저에 있는 기록을 유지합니다.</p>}
         <div className="actions">
-          <button className="diagnosis-primary" disabled={newCount === 0} onClick={merge}>이 브라우저에 추가</button>
+          {newFruitClaims > 0 && <p>추가할 안전 열매 획득 기록 {newFruitClaims}건</p>}
+          <button className="diagnosis-primary" disabled={newCount === 0 && newFruitClaims === 0} onClick={merge}>이 브라우저에 추가</button>
           <button className="diagnosis-secondary" onClick={() => {setIncoming(null); setMessage('');}}>닫기</button>
         </div>
       </div>}

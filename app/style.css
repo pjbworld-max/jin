@@ -27,6 +27,19 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 .feedback-inbox{list-style:none;padding:0;display:grid;gap:9px}
 .feedback-inbox p{margin:5px 0 0;white-space:pre-wrap}
 .feedback-inbox time{color:var(--muted);font-size:.85rem}
+.fruit-card{border-top:4px solid #178978}
+.fruit-card-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.fruit-card-heading h2{margin:0;padding:0;border:0}
+.fruit-card-heading p{margin:3px 0 0;color:var(--muted)}
+.fruit-count{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9px;background:#e1f4e8;color:#145640;font-size:1.45rem;white-space:nowrap}
+.fruit-symbol{font-size:1.15rem}
+.fruit-rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 8px;padding:0;list-style:none}
+.fruit-rules li{padding:8px 10px;background:#f1f8f6;border-radius:7px;word-break:keep-all}
+.fruit-rules span{font-weight:750;color:var(--green);white-space:nowrap}
+.fruit-rules small{display:block;color:var(--muted)}
+.fruit-note{margin:4px 0 8px;font-size:.87rem;color:var(--muted)}
+.fruit-earned{color:#145640;background:#e1f4e8;padding:8px 12px;border-radius:7px;font-weight:700}
+@media(max-width:630px){.fruit-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bar nav a{color:var(--ink);text-decoration:none;font-weight:650}.bar nav a:hover{text-decoration:underline;color:var(--green)}
 .bar nav a[href="/safety-news/"]{color:#075e56;white-space:nowrap}
 .safety-news .news-review-date{color:#cff4ee;font-size:.84rem}

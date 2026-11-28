@@ -1,13 +1,22 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { submitFeedback, signInFeedback } from './actions';
+import { awardFeedbackFruit, fruitNotice } from '../../lib/rewards.mjs';
 
 export function FeedbackForm({ categories }) {
   const [state, action, pending] = useActionState(submitFeedback, null);
   const [category, setCategory] = useState('');
   const [message, setMessage] = useState('');
-  if (state?.sent) return <p className="feedback-status" role="status">{state.message}</p>;
+  const [reward, setReward] = useState('');
+  useEffect(() => {
+    if (!state?.sent) return;
+    try {
+      const fruit = awardFeedbackFruit();
+      if (fruit) setReward(fruitNotice(fruit));
+    } catch { setReward('이 브라우저에 안전 열매를 저장하지 못했습니다.'); }
+  }, [state?.sent]);
+  if (state?.sent) return <p className="feedback-status" role="status">{state.message} {reward && <strong>{reward}</strong>}</p>;
   return <form action={action} className="feedback-form">
     <fieldset>
       <legend>어떤 의견인가요?</legend>
