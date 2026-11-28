@@ -377,6 +377,24 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .score-strip div:nth-child(3){background:var(--mint-soft)}
 .score-strip div:nth-child(4){background:var(--violet-soft)}
 .score-strip span,.score-strip strong{display:block}.score-strip span{font-size:.86rem}.score-strip strong{font-size:1.7rem}
+.score-strip .current-level-card{border:2px solid #236d79;background:#e1f4f2}
+.current-level-card>small{display:block;margin-top:4px;color:var(--muted)}
+.current-level-details{margin-top:10px}
+.current-level-details .score-level-guide{margin-top:6px}
+.comparison-scope-note{color:var(--muted);font-size:.9rem}
+.action-period-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;list-style:none;margin:8px 0 14px;padding:0}
+.action-period-summary li{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#eff7fb;font-size:.9rem}
+.action-period-summary strong{display:block}
+.action-horizon{margin:12px 0 6px;padding:0;border:0;min-width:0}
+.action-horizon legend{font-weight:700}
+.action-horizon-options{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.action-horizon-options label{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:4px 10px;border:1px solid #a7bdcc;border-radius:7px;background:#fff;cursor:pointer}
+.action-horizon-options label:has(:checked){border-color:#197063;background:#e1f4ee;color:#155b50;font-weight:700}
+.action-horizon-options input{margin:0;accent-color:var(--green)}
+.action-horizon small,.action-done-hint{color:var(--muted)}
+.action-timing-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));column-gap:10px}
+.action-timing-fields :is(select,input){min-height:42px;width:100%;min-width:0}
+.action-timing-fields select{font:inherit;color:var(--ink);border:1px solid #7e97aa;border-radius:8px;background:#fff;padding:6px}
 .target-form{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.target-form input{max-width:145px}
 .improvement-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}.check-control{display:flex;gap:8px;align-items:center;font-weight:700}.check-control input{width:1.25rem;height:1.25rem;accent-color:#006b61}
 @media(max-width:700px){.compass-hero{grid-template-columns:1fr;gap:18px}.compass-visual{width:min(100%,205px)}.compass-path{grid-template-columns:1fr}.score-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}

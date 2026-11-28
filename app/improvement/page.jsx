@@ -4,11 +4,46 @@ import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {assess, assessmentKey, assessmentTemplateLabel, blankAssessment, decodeAssessment} from '../../lib/assessment.mjs';
 import ScoreStatus from '../assessment/score-status';
-import {ScoreLevelBadge} from '../assessment/score-level';
-import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, lessons, summarizeImprovement} from '../../lib/improvement.mjs';
+import {ScoreLevelBadge, ScoreLevelScale} from '../assessment/score-level';
+import {actionHorizons, actionStatuses, captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, lessons, normalizeChecklistItem, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords, saveRecord} from '../../lib/records.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {fieldMeasure} from '../../lib/follow-up.mjs';
+
+function ActionTiming({ name, item, onChange }) {
+  const horizon = actionHorizons.find(option => option.id === item.horizon);
+  const change = patch => onChange({...item, ...patch});
+  return <>
+    <fieldset className="action-horizon">
+      <legend>조치 기간</legend>
+      <div className="action-horizon-options">{actionHorizons.map(option =>
+        <label key={option.id}>
+          <input type="radio" name={`horizon-${name}`} checked={option.id === item.horizon}
+            onChange={() => change({horizon:option.id})} /> {option.label}
+        </label>)}</div>
+      <small>{horizon?.guide ?? '30일 이내 · 31~90일 · 91일 이상 중 예상 기간을 선택하세요.'}</small>
+    </fieldset>
+    <div className="action-timing-fields">
+      <label className="note">진행 상태
+        <select value={item.status} onChange={event => change({status:event.target.value})}>
+          {actionStatuses.map(option => <option key={option.id} value={option.id}
+            disabled={option.id === 'done' && !item.evidence.trim()}>{option.label}</option>)}
+        </select>
+      </label>
+      <label className="note">완료 목표일
+        <input type="date" value={item.due} onChange={event => change({due:event.target.value})}
+          onBlur={event => {
+            if (event.target.value !== item.due) change({due:event.target.value});
+          }} />
+      </label>
+    </div>
+    {!item.done && (item.horizon === 'medium' || item.horizon === 'long') &&
+      <label className="note">다음 중간 단계
+        <input maxLength={300} value={item.milestone} onChange={event => change({milestone:event.target.value})}
+          placeholder="예) 다음 훈련 전까지 부서별 역할 초안 검토" />
+      </label>}
+  </>;
+}
 
 export default function Improvement() {
   const [plan, setPlan] = useState(emptyImprovement);
@@ -52,7 +87,7 @@ export default function Improvement() {
   }
 
   function setItem(id, item) {
-    const checklist = {...plan.checklist, [id]:{...item, done:item.done && Boolean(item.evidence.trim())}};
+    const checklist = {...plan.checklist, [id]:normalizeChecklistItem(item)};
     update({...plan, checklist}, '체크리스트를 저장했습니다.');
   }
 
@@ -61,19 +96,24 @@ export default function Improvement() {
     <header className="hero compass-header"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
       <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></header>
     <section className="paper" id="diagnosis-comparison"><h2>내 진단 점수의 변화</h2>
-      {ready && <><h3>지금 작성한 자가진단</h3>
-        {current.scope.trim() && <p>점검 범위 · {current.scope}</p>}
-        <ScoreStatus result={currentResult} />
-      </>}
-      {plan.baseline && <p>점검 범위 <strong>{plan.baseline.scope}</strong> · 기준일 {plan.baseline.date || '미입력'}{plan.recent && ` · 재진단일 ${plan.recent.date || '미입력'}`}</p>}
-      {plan.baseline && <p>문항 양식 · {assessmentTemplateLabel(plan.baseline)}</p>}
       <div className="score-strip">
-        <div><span>기준 점수</span><strong>{result.baseline ?? '등록 전'}</strong><ScoreLevelBadge score={result.baseline} /></div>
+        <div className="current-level-card"><span>현재 수준 점수</span>
+          <strong>{currentResult.total !== null ? `${currentResult.total}/100` : current.scope.trim() ? '평가 중' : '진단 전'}</strong>
+          <ScoreLevelBadge score={currentResult.total} />
+          {current.scope.trim() && <small>{current.scope}</small>}
+        </div>
         <div><span>목표 점수</span><strong>{plan.target ?? '설정 전'}</strong></div>
         <div><span>재진단 점수</span><strong>{result.recent ?? '등록 전'}</strong><ScoreLevelBadge score={result.recent} /></div>
         <div><span>기준 대비</span><strong>{result.change === null ? '비교 대기' : (result.change > 0 ? '+' : '') + result.change + '점'}</strong></div>
       </div>
-      {result.achieved !== null && <p><strong>{result.achieved ? '자가진단 목표 도달' : '목표까지 ' + (plan.target - result.recent) + '점'}</strong> · 같은 범위의 자가진단 점수 비교입니다.</p>}
+      {plan.baseline && !sameScope && <p className="comparison-scope-note">목표와 재진단 기록의 점검 범위는 <strong>{plan.baseline.scope}</strong>입니다.</p>}
+      {ready && currentResult.total === null && current.scope.trim() && <ScoreStatus result={currentResult} />}
+      {currentResult.total !== null && <details className="current-level-details"><summary>개선 단계별 점수 기준</summary><ScoreLevelScale score={currentResult.total} /></details>}
+      {plan.baseline && <details className="current-level-details"><summary>저장된 첫 진단과 비교 범위</summary>
+        <p><strong>첫 진단 점수 {result.baseline}/100</strong> <ScoreLevelBadge score={result.baseline} /> · {plan.baseline.scope} · {assessmentTemplateLabel(plan.baseline)}</p>
+        <p>첫 진단일 {plan.baseline.date || '미입력'}{plan.recent && ` · 저장한 재진단일 ${plan.recent.date || '미입력'}`}</p>
+      </details>}
+      {result.achieved !== null && <p><strong>{result.achieved ? '자가진단 목표 도달' : '목표까지 ' + (plan.target - result.recent) + '점'}</strong> · 마지막으로 저장한 재진단 기준</p>}
       {ready && <p>{!current.scope.trim() ? '자가진단에서 점검 범위를 선택하세요.' :
         !sameScope ? '비교하려면 자가진단에서 기준 점수와 같은 범위와 문항 양식을 여세요.' :
         currentResult.total === null ? '모든 문항을 평가하면 기준 또는 재진단 점수로 등록할 수 있습니다.' :
@@ -106,9 +146,16 @@ export default function Improvement() {
     <section className="paper" id="improvement-checklist"><h2>개선 체크리스트</h2>
       {ready && !plan.baseline && <p>자가진단 결과를 기준 점수로 저장하면 점검 범위에 맞는 체크리스트가 표시됩니다. <a href="#diagnosis-comparison">기준 점수 확인하기</a></p>}
       {plan.baseline && <>
+      <p>개선계획 범위 · <strong>{plan.baseline.scope}</strong></p>
       <p>조치 완료 {result.done}/{result.rows.length}개 · 후속 확인 기록 {Object.values(plan.checklist).filter(item => item.done && item.effect?.trim()).length}개</p>
+      <ul className="action-period-summary" aria-label="기간별 개선조치 현황">
+        {actionHorizons.map(({id,label}) => {
+          const scheduled = Object.values(plan.checklist).filter(item => item.horizon === id);
+          return <li key={id}><strong>{label}</strong> {scheduled.filter(item => item.done).length}/{scheduled.length}개 완료</li>;
+        })}
+      </ul>
       <div className="improvement-list">{result.rows.map(row => {
-        const item = plan.checklist[row.id] ?? {evidence:'',done:false,effect:''};
+        const item = plan.checklist[row.id] ?? normalizeChecklistItem();
         return <article className="assessment-card" key={row.id}>
           <h3>{row.name}</h3><p>기준 {row.score}/100{row.recentScore !== null && ` → 재진단 ${row.recentScore}/100`} · {row.status}</p>
           <p><strong>{row.score === 100 ? '유지할 점' : '먼저 해볼 일'}</strong> {row.action}</p>
@@ -116,12 +163,12 @@ export default function Improvement() {
           <details><summary>교훈과 참고할 장</summary><p>{lessons[row.id]}</p>
             {row.follow.map(n => <Link className="follow-link" key={n} href={`/chapters/${n}/`}>제{n}장</Link>)}
           </details>
+          <ActionTiming name={row.id} item={item} onChange={next => setItem(row.id, next)} />
           <label className="note">{row.name} 조치 기록
             <textarea rows={2} maxLength={500} value={item.evidence} onChange={e => setItem(row.id,{...item,evidence:e.target.value})}
               placeholder="예) 실제로 실행한 조치를 한 줄로 적으세요." />
           </label>
-          <label className="check-control"><input type="checkbox" disabled={!item.evidence.trim()} checked={item.done}
-            onChange={e => setItem(row.id,{...item,done:e.target.checked})} /> 조치 완료</label>
+          {!item.evidence.trim() && <small className="action-done-hint">실행한 조치를 기록하면 ‘조치 완료’를 선택할 수 있습니다.</small>}
           {item.done && <label className="note">{row.name} 효과 확인 기록
             <textarea rows={2} maxLength={500} value={item.effect} onChange={e => setItem(row.id,{...item,effect:e.target.value})}
               placeholder="예) 조치 뒤 다시 점검해 달라진 점이나 남은 문제를 적으세요." />

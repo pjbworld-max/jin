@@ -5,7 +5,7 @@ import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessment
 import {caseKey, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase} from '../lib/cases.mjs';
 import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
-import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../lib/improvement.mjs';
+import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, normalizeChecklistItem, summarizeImprovement} from '../lib/improvement.mjs';
 import {chapterVisuals} from '../content/chapter-visuals.mjs';
 import {glossaryForChapter} from '../content/chapter-glossary.mjs';
 import {filterSafetyNews, newsTopics, officialNewsSources, safetyNews} from '../content/safety-news.mjs';
@@ -147,6 +147,13 @@ assert.throws(() => captureDiagnosis(original, {...before,scope:'다른 일터'}
 const after = {...before, answers:{...before.answers,'lead-1':'2'}};
 const plan = captureDiagnosis(original, after);
 plan.checklist.lead = {done:true,evidence:'재점검 기록'};
+plan.checklist.training = {horizon:'long',status:'active',due:'2027-04-20',milestone:'비상 연락 절차 초안 검토'};
+const restoredChecklist = decodeImprovement(JSON.stringify(plan)).checklist;
+assert.equal(restoredChecklist.lead.status, 'done');
+assert.deepEqual(restoredChecklist.training, {
+  horizon:'long',status:'active',due:'2027-04-20',milestone:'비상 연락 절차 초안 검토',evidence:'',effect:'',done:false,
+});
+assert.equal(normalizeChecklistItem({status:'done',evidence:' '}).status, 'active');
 const planBackup = validate({schema:'safety-notes-next/v1',entries:{[improvementKey]:JSON.stringify(plan)}});
 const comparison = summarizeImprovement(decodeImprovement(planBackup.entries[improvementKey]));
 assert.equal(comparison.baseline, 94);
