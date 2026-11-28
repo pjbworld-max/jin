@@ -6,11 +6,12 @@ import { useRouter } from 'next/navigation';
 import FollowUp from './follow-up';
 import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
-import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, options, reportText } from '../../lib/assessment.mjs';
+import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, reportText } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
 
 const responseStates = {'0':'unimplemented', '1':'partial', '2':'checked', unknown:'deferred'};
-const answerLabels = {'0':'실행 안 함','1':'일부 실행·근거 부족','2':'실행 확인','unknown':'모르겠어요'};
+const answerChoices = [['2','예'],['0','아니요'],['1','일부만'],['unknown','모르겠어요']];
+const answerLabels = Object.fromEntries(answerChoices);
 
 export default function Assessment() {
   const router = useRouter();
@@ -190,7 +191,7 @@ export default function Assessment() {
         <strong>{record.scope || '저장된 진단'} · {current.area}</strong><span>{questionIndex + 1}/{result.size}번</span>
       </div>
       <progress className="diagnosis-progress" aria-label="답한 문항 수" value={answered} max={result.size} />
-      <p className="diagnosis-progress-text">{answered}/{result.size}문항 응답 · 모르면 ‘모르겠어요’를 고르세요.</p>
+      <p className="diagnosis-progress-text">{answered}/{result.size}문항 응답</p>
       {(() => {
         const {id, question, check, example, sources} = current;
         const selected = record.answers[id] || '';
@@ -202,8 +203,8 @@ export default function Assessment() {
           <h2 id="assessment-step" tabIndex={-1}>{question}</h2>
           <fieldset className="assessment-fieldset" disabled={!ready} aria-labelledby="assessment-step">
             <div className="assessment-choices assessment-ratings diagnosis-answers">
-              {options.slice(1).map(([value]) => <button type="button" key={value} data-answer={value} aria-pressed={selected === value}
-                onClick={() => update({...record,answers:{...record.answers,[id]:value}})}>{answerLabels[value]}</button>)}
+              {answerChoices.map(([value,label]) => <button type="button" key={value} data-answer={value} aria-pressed={selected === value}
+                onClick={() => update({...record,answers:{...record.answers,[id]:value}})}>{label}</button>)}
             </div>
           </fieldset>
           {['1','2'].includes(selected) && <details key={selected} className="assessment-evidence diagnosis-extra" open={selected === '2' || undefined}>
