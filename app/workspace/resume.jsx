@@ -28,7 +28,10 @@ export default function Resume() {
     <header className="compass-hero">
       <div className="compass-intro">
         <p className="compass-kicker">공공기관·사업체 근로자를 위한 자가점검</p>
-        <h1>안전나침반</h1>
+        <h1 className="compass-brand-title">
+          <Image src="/brand/safety-compass.svg" alt="" width={84} height={84} unoptimized />
+          <span>안전나침반</span>
+        </h1>
         <p className="compass-tagline">우리 일터의 안전, 어디부터 바꿀까요?</p>
         <p className="compass-description">
           <span>점검 범위를 고르고 한 문항씩 답하세요.</span>

@@ -10,6 +10,8 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 :is(.hero,.assessment-hero,.compass-hero) :focus-visible{outline-color:var(--sun)}
 .bar{padding:16px max(18px,calc((100vw - 1320px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:white;border-bottom:1px solid var(--line)}
 .bar nav{display:flex;gap:8px 14px;flex-wrap:wrap}.brand{font-weight:800;text-decoration:none;color:var(--blue)}
+.bar .brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#102b48}
+.brand img{border-radius:8px;display:block;flex:none}
 .bar nav a{color:var(--ink);text-decoration:none;font-weight:650}.bar nav a:hover{text-decoration:underline;color:var(--green)}
 .bar nav a[href="/safety-news/"]{color:#075e56;white-space:nowrap}
 .safety-news .news-review-date{color:#cff4ee;font-size:.84rem}
@@ -363,6 +365,8 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 @media(max-width:780px){.reader{display:block;padding:12px}.toc{position:static;max-height:none;overflow:visible;margin-bottom:14px}.toc-topics{max-height:13rem;overflow:auto}.bar{padding:12px}.bar nav{gap:10px}}
 .compass-hero{display:grid;grid-template-areas:"intro score" "start score";grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);align-items:center;gap:10px clamp(22px,4vw,42px);padding:clamp(22px,4vw,48px);border-radius:23px;background:repeating-linear-gradient(135deg,#d5faff12 0 1px,transparent 1px 26px),radial-gradient(ellipse at right,#007068,#133f69 72%);color:#fff}
 .compass-intro{position:relative;z-index:1}.compass-intro h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.03;margin:.12em 0 .24em;letter-spacing:-.065em}.compass-kicker{color:#ffe397;font-weight:700}.compass-tagline{font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:700;margin-bottom:.35em}
+.compass-intro .compass-brand-title{display:flex;align-items:center;gap:.23em;font-size:clamp(1.86rem,6vw,4.6rem);word-break:keep-all}
+.compass-brand-title img{display:block;flex:none;width:1.12em;height:1.12em;border-radius:.22em;border:1px solid #a7dfd477}
 .compass-hero .actions{margin-top:22px}.compass-primary,.compass-secondary{display:inline-block;border-radius:10px;padding:10px 15px;font-weight:750;text-decoration:none}.compass-primary{background:#ffdc70;color:#172c3d}.compass-secondary{border:1px solid #bbe4f2;color:#fff}
 .compass-marks{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px;padding:8px 14px;border-radius:10px;background:#fff;color:#172c3d}
 .compass-mark{display:flex;align-items:center;gap:8px;font-size:.89rem;font-weight:750;line-height:1.3}
