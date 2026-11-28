@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
-import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, scopeOptions} from '../lib/assessment.mjs';
+import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, restartAssessment, scopeOptions} from '../lib/assessment.mjs';
 import {caseKey, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase} from '../lib/cases.mjs';
 import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
@@ -188,3 +188,16 @@ assert.equal(partialResult.pending.find(item => item.id === 'lead-1').reason, '�
 assert.equal(partialResult.pending.find(item => item.id === 'lead-2').reason, '예 · 근거 미입력');
 assert.throws(() => captureDiagnosis(emptyImprovement(), partial));
 assert.equal(assess(blankAssessment()).scoredOnly, null);
+const resetSource = {...partial, date:'2026-11-28', custom:true, evidence:{'lead-0':'기록'}};
+const currentDraft = assessmentDraftKey(resetSource);
+const otherDraft = assessmentDraftKey({...blankAssessment(), template:'drill'});
+const resetEntries = {
+  [assessmentKey]:JSON.stringify(resetSource), [currentDraft]:JSON.stringify(resetSource),
+  [otherDraft]:'other draft', [improvementKey]:'comparison', [caseKey(id)]:'saved case',
+};
+const restarted = restartAssessment(resetEntries);
+assert.deepEqual(restarted.record, {...blankAssessment(), scope:resetSource.scope, template:resetSource.template, custom:true});
+assert.equal(assess(decodeAssessment(restarted.entries[assessmentKey])).assessed, 0);
+assert.equal(restarted.entries[currentDraft], undefined);
+assert.ok(resetEntries[currentDraft]);
+for (const key of [otherDraft, improvementKey, caseKey(id)]) assert.equal(restarted.entries[key], resetEntries[key]);

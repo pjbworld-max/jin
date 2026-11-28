@@ -7,7 +7,7 @@ import FollowUp from './follow-up';
 import ScoreStatus from './score-status';
 import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
-import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, reportText } from '../../lib/assessment.mjs';
+import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, reportText, restartAssessment } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
 
 const responseStates = {'0':'unimplemented', '1':'partial', '2':'checked', unknown:'deferred'};
@@ -25,6 +25,11 @@ export default function Assessment() {
   const [followUpNotice, setFollowUpNotice] = useState('');
   const [view, setView] = useState('scope');
   const [questionIndex, setQuestionIndex] = useState(0);
+  const [restart, setRestart] = useState(false);
+  const [restartError, setRestartError] = useState('');
+  useEffect(() => {
+    if (restart) document.getElementById('restart-title')?.focus();
+  }, [restart]);
   useEffect(() => {
     const {entries} = readRecords();
     const saved = decodeAssessment(entries[assessmentKey]);
@@ -44,6 +49,10 @@ export default function Assessment() {
   useEffect(() => {
     if (!ready) return;
     const hash = window.location.hash;
+    if (hash === '#restart') {
+      setRestart(true);
+      return;
+    }
     if (hash === '#assessment-results') {
       setView('result');
       return;
@@ -64,6 +73,33 @@ export default function Assessment() {
       setView('questions');
     }
   }, [ready]);
+
+  function cancelRestart() {
+    setRestart(false);
+    setRestartError('');
+    if (window.location.hash === '#restart') {
+      open(nextUnanswered < 0 ? 'result' : record.scope.trim() ? 'questions' : 'scope', Math.max(0,nextUnanswered));
+    }
+  }
+
+  function confirmRestart() {
+    try {
+      const data = readRecords();
+      const next = restartAssessment(data.entries);
+      writeRecords({...data, entries:next.entries});
+      setRecord(next.record);
+      setCustomScope(next.record.custom);
+      setHasLegacy(Boolean(next.entries[assessmentDraftKey(blankAssessment())]));
+      setRestart(false);
+      setRestartError('');
+      setCopyStatus('');
+      setFollowUpNotice('');
+      setStatus('현재 진단을 초기화했습니다.');
+      open(next.record.scope.trim() ? 'questions' : 'scope');
+    } catch {
+      setRestartError('초기화하지 못했습니다. 브라우저 저장 설정을 확인하세요.');
+    }
+  }
 
   function selectTemplate(template, scope, custom = false) {
     const data = readRecords();
@@ -148,7 +184,17 @@ export default function Assessment() {
           <li key={id} aria-current={view === id ? 'step' : undefined}>{i + 1}. {label}</li>)}
       </ol>
     </header>
-    {view === 'scope' && <section className="paper diagnosis-card" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>무엇을 점검할까요?</h2>
+    {ready && restart && <section className="paper diagnosis-card" aria-labelledby="restart-title">
+      <h2 id="restart-title" tabIndex={-1}>현재 진단을 다시 시작할까요?</h2>
+      {record.scope.trim() && <p>점검 범위 · <strong>{record.scope}</strong></p>}
+      <p>현재 답변과 확인 근거, 메모, 기준일을 초기화합니다. 저장한 기준 점수와 재진단 점수, 개선과제는 계속 볼 수 있습니다.</p>
+      <div className="diagnosis-actions">
+        <button type="button" className="diagnosis-primary" onClick={confirmRestart}>초기화하고 시작</button>
+        <button type="button" className="diagnosis-secondary" onClick={cancelRestart}>취소</button>
+      </div>
+      {restartError && <p role="alert">{restartError}</p>}
+    </section>}
+    {!restart && view === 'scope' && <section className="paper diagnosis-card" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>무엇을 점검할까요?</h2>
       <fieldset className="assessment-fieldset" disabled={!ready}>
         <legend className="visually-hidden">점검 범위</legend>
         <div className="assessment-choices diagnosis-scopes">
@@ -187,7 +233,7 @@ export default function Assessment() {
       </details>
       <p className="assessment-save" role="status">{status}</p>
     </section>}
-    {view === 'questions' && current && <section className="paper diagnosis-card" aria-labelledby="assessment-step">
+    {!restart && view === 'questions' && current && <section className="paper diagnosis-card" aria-labelledby="assessment-step">
       <div className="diagnosis-question-meta">
         <strong>{record.scope || '저장된 진단'} · {current.area}</strong><span>{questionIndex + 1}/{result.size}번</span>
       </div>
@@ -245,7 +291,7 @@ export default function Assessment() {
         <span role="status">{status}</span>
       </div>
     </section>}
-    {view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
+    {!restart && view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
       <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'} · {answered}/{result.size}문항 응답</p>
       <ScoreStatus result={result} openQuestion={openQuestion} />
       {result.total !== null && record.scope.trim() && <Link href="/improvement/#diagnosis-comparison">비교할 점수로 등록하기 →</Link>}
@@ -274,5 +320,8 @@ export default function Assessment() {
       </details>
       <p className="assessment-hint">5장 안전관리시스템 개념을 바탕으로 한 자체 점검입니다.</p>
     </section>}
+    {!restart && ready && answered > 0 && <div className="diagnosis-card">
+      <button type="button" className="diagnosis-secondary" onClick={() => setRestart(true)}>현재 진단 다시 시작</button>
+    </div>}
   </main>;
 }

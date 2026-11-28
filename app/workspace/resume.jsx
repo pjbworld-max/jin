@@ -32,7 +32,9 @@ export default function Resume() {
         <p>점검 범위를 고르고 한 문항씩 답하면, 현장에서 해볼 일 한 가지를 제안합니다.</p>
         <div className="actions"><Link className="compass-primary" href={started ? '/assessment/#resume' : '/assessment/'}>
           {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : started ? '안전진단 이어하기' : '내 일터 진단하기'}
-        </Link>{latest && <Link className="compass-secondary" href={`/workspace/?case=${latest.id}`}>최근 개선과제 열기</Link>}</div>
+        </Link>
+        {started && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
+        {latest && <Link className="compass-secondary" href={`/workspace/?case=${latest.id}`}>최근 개선과제 열기</Link>}</div>
         <div className="compass-marks">
           <div className="compass-mark">
             <Image src={universityMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
