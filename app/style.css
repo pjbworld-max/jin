@@ -22,6 +22,10 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 .feedback-choices label:has(:checked){border-color:var(--green);background:var(--mint-soft)}
 .feedback-choices input{margin:0 6px 0 0;accent-color:var(--green)}
 .feedback-form .note{margin:12px 0}
+.feedback-help,.feedback-unavailable,.feedback-status{word-break:keep-all;overflow-wrap:break-word}
+.feedback-unavailable{padding:10px 13px;background:#fff4d9;border-radius:8px}
+.feedback-unavailable strong{display:block}
+.feedback-actions{display:flex;gap:8px;flex-wrap:wrap}
 .feedback-form input[type=password]{max-width:360px}
 .feedback-status,.feedback-inbox li{padding:10px 12px;background:#edf6fb;border-radius:8px}
 .feedback-inbox{list-style:none;padding:0;display:grid;gap:9px}

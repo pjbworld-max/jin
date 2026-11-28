@@ -12,8 +12,8 @@ export default async function FeedbackPage() {
       <p>개선할 점, 사용 중 불편했던 점, 오류를 관리자에게 알려 주세요.</p></header>
     <section className="paper">
       <h2>사용 의견</h2>
-      <p>접수 내용은 관리자 접수함에서 확인합니다. 이름·연락처나 개인 식별이 가능한 내용을 적지 마세요.</p>
-      {feedbackConfig() ? <FeedbackForm categories={categories} /> : <p role="status">의견 접수 준비 중입니다.</p>}
+      <p className="feedback-help">보낸 의견은 관리자가 확인합니다. 이름이나 연락처는 적지 마세요.</p>
+      <FeedbackForm categories={categories} canSubmit={Boolean(feedbackConfig())} />
     </section>
     <Link href="/feedback/admin/">관리자 접수함</Link>
   </main>;
