@@ -39,7 +39,7 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
         disabled={!values.action?.trim()} onChange={e => update('actionDone', e.target.checked)} />{isEvidence ? '자료 또는 현장을 살펴봤습니다' : '조치를 실행했습니다'}</label>
     </section>
     {actionDone && values.action?.trim() && <section className="paper diagnosis-card"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
-      <p>{isEvidence ? '확인한 자료와 함께 실행 여부를 판단할 수 있게 됐는지 남기세요.' : '현장에서 어떤 변화가 있었는지 기록하세요.'}</p>
+      <p>{values.check || (isEvidence ? '확인한 자료와 함께 실행 여부를 판단할 수 있게 됐는지 남기세요.' : '현장에서 어떤 변화가 있었는지 기록하세요.')}</p>
       <label className="note">후속 확인 기록
         <textarea rows={2} maxLength={1200} placeholder="예) 최근 조치 기록 5건을 다시 확인함" value={values.verificationEvidence || ''}
           onChange={e => update('verificationEvidence',e.target.value)} />

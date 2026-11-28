@@ -138,3 +138,22 @@ assert.match(listCases({[caseKey(id)]:JSON.stringify(scopedCase)})[0].context.it
 const scopedBaseline = {...before, template:'facility'};
 assert.throws(() => captureDiagnosis(captureDiagnosis(emptyImprovement(), scopedBaseline), before), /같은 문항 양식/);
 console.log('PASS: six distinct assessment forms, scoped evidence, case restore and comparable scoring');
+for (const {id:template,label:scope} of assessmentTemplates) {
+  const record = {...blankAssessment(), template, scope};
+  record.answers = Object.fromEntries(assessmentDomains(record).flatMap(domain =>
+    domain.items.map((_,index) => [`${domain.id}-${index}`,'0'])));
+  const items = followUps(record);
+  assert.equal(items.length, 18);
+  for (const {sources, examples, reason, verification, evidence} of items) {
+    assert.equal(sources.length, 2);
+    assert.ok(examples.scenario && examples.alternative && reason && verification);
+    assert.equal(evidence, '');
+  }
+}
+const facilityFollowUp = followUps({...blankAssessment(),template:'facility',answers:{'lead-1':'0'}})[0];
+assert.match(facilityFollowUp.examples.scenario, /대체 담당자/);
+assert.match(facilityFollowUp.verification, /인계 기록/);
+const evidenceOnly = followUps({...blankAssessment(),template:'facility',answers:{'lead-1':'2'}})[0];
+assert.equal(evidenceOnly.kind, 'evidence');
+assert.match(evidenceOnly.action, /구역별 담당표/);
+console.log('PASS: follow-up scenarios, evidence sources and verification for every form');

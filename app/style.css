@@ -238,6 +238,11 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .follow-up-list{margin-top:10px}
 .follow-up-study dt{font-weight:750;color:var(--green)}
 .follow-up-study dd{margin:0}
+.follow-up-field-guide{background:#f3f8fd}
+.follow-up-field-guide li+li{margin-top:7px}
+.follow-up-evidence-list{padding-inline-start:22px}
+.follow-up-evidence-list>li>strong{display:block}
+.follow-up-evidence-list p{margin-bottom:0}
 .quick-case-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:9px 16px}
 .quick-case-metric{padding:8px 12px;background:#e2f5f3;border-radius:8px}
 .field-measure-list{list-style:none;padding:0;display:grid;gap:9px}
