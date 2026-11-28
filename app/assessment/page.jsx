@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { assess, assessmentKey, blankAssessment, decodeAssessment, domains, options, reportText, scopeOptions } from '../../lib/assessment.mjs';
+import { assess, assessmentKey, blankAssessment, decodeAssessment, options, reportText, scopeOptions } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 
 export default function Assessment() {
@@ -29,6 +29,10 @@ export default function Assessment() {
   }
   const result = assess(record);
   const report = reportText(record, result);
+  const nextArea = result.rows.find(row => row.answered < row.items.length);
+  const needsScope = !record.scope.trim();
+  const nextHref = needsScope ? '#assessment-scope' : nextArea ? `#area-${nextArea.id}` : '#assessment-results';
+  const nextLabel = needsScope ? '점검 범위 선택하기' : nextArea ? `${nextArea.name} 점검하기` : '진단 결과 보기';
   async function copy() {
     try {
       await navigator.clipboard.writeText(report);
@@ -46,12 +50,38 @@ export default function Assessment() {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
-  return <main className="shell">
-    <header className="hero"><p>공공기관 안전관리 실습</p><h1>안전관리시스템 자가점검</h1>
-      <p>점검 범위를 정하고, 여섯 영역 18개 항목에 답하세요. 결과에서 확인이 필요한 근거와 후속 조치를 검토할 수 있습니다.</p>
-      <a className="cta" href="#assessment-results">진단 결과 보기</a>
+  return <main className="shell assessment-screen">
+    <header className="assessment-hero" id="assessment-top">
+      <div className="assessment-intro">
+        <p className="assessment-kicker">안전관리시스템 자가점검</p>
+        <h1>우리 일터 안전진단</h1>
+        <p>6개 영역 18문항으로 현재 상태를 살피고, 개선이 필요한 영역을 찾으세요.</p>
+        <div className="assessment-hero-actions">
+          <a className="assessment-start" href={nextHref}>{nextLabel} <span aria-hidden="true">↓</span></a>
+          {nextHref !== '#assessment-results' && <a href="#assessment-results">진단 결과</a>}
+        </div>
+      </div>
+      <div className="assessment-gauge" style={{'--assessment-progress': `${100 * result.assessed / result.size}%`}}>
+        <div className="assessment-gauge-content">
+          <span>평가된 문항</span>
+          <strong>{result.assessed}<small> / {result.size}</small></strong>
+        </div>
+      </div>
     </header>
-    <section className="paper"><h2>점검 정보</h2>
+    <nav className="assessment-overview" aria-labelledby="assessment-overview-title">
+      <h2 id="assessment-overview-title">점검 영역</h2>
+      <ul className="assessment-overview-list">
+        {result.rows.map(row => <li key={row.id}>
+          <a href={`#area-${row.id}`} className="assessment-area-link">
+            <strong>{row.name}</strong><span>{row.assessed}/{row.items.length} 평가</span>
+            <div className="assessment-segments" aria-hidden="true">
+              {row.items.map((item, index) => <i key={item.question} data-filled={index < row.assessed} />)}
+            </div>
+          </a>
+        </li>)}
+      </ul>
+    </nav>
+    <section className="paper assessment-section" id="assessment-scope" tabIndex={-1}><h2>점검 정보</h2>
       <fieldset className="assessment-fieldset" disabled={!ready}>
         <legend>점검 범위</legend>
         <div className="assessment-choices">
@@ -76,17 +106,21 @@ export default function Assessment() {
         <li><strong>2점 · 실행 및 근거 확인</strong> — 실행 사실을 확인했습니다. 실제로 확인한 근거를 체크하거나 메모하면 점수에 반영됩니다.</li>
         <li><strong>미평가 · 확인할 자료 없음</strong> — 자료나 관찰이 부족해 실행 여부를 판단하기 어렵습니다.</li>
       </ul></details>
-      <p role="status">{status}</p>
+      <p className="assessment-save" role="status">{status}</p>
     </section>
-    {domains.map(domain => <section className="paper" key={domain.id}>
-      <h2>{domain.name}</h2>
+    {result.rows.map(domain => <section className="paper assessment-section" id={`area-${domain.id}`} key={domain.id} tabIndex={-1}>
+      <div className="assessment-section-heading">
+        <h2>{domain.name}</h2>
+        <span>{domain.assessed}/{domain.items.length} 평가</span>
+      </div>
       <ol className="assessment-questions">{domain.items.map(({question, check, example, sources},i) => {
         const id = `${domain.id}-${i}`;
         const selected = record.answers[id] || '';
         const checks = record.evidenceChecks[id] || [];
         const memo = record.evidence[id] || '';
         const hasEvidence = checks.length > 0 || Boolean(memo.trim());
-        return <li key={id}>
+        const state = selected === 'unknown' ? 'deferred' : selected === '2' && !hasEvidence ? 'waiting' : selected ? 'checked' : 'empty';
+        return <li key={id} data-state={state}>
           <fieldset className="assessment-fieldset" disabled={!ready}>
             <legend>{question}</legend>
             <div className="assessment-choices assessment-ratings">
@@ -119,12 +153,16 @@ export default function Assessment() {
           </details>}
         </li>;
       })}</ol>
+      <a className="assessment-return" href="#assessment-overview-title">점검 영역 목록으로 ↑</a>
     </section>)}
-    <section className="paper" id="assessment-results"><h2>진단 결과</h2>
-      <p>평가 가능 {result.assessed}/{result.size}항목 · 종합 점수 <strong>{result.total === null ? '전체 평가 후 산출' : `${result.total}/100`}</strong></p>
+    <section className="paper assessment-section" id="assessment-results" tabIndex={-1}><h2>진단 결과</h2>
+      <div className="assessment-score-banner">
+        <div><span>종합 점수</span><strong>{result.total === null ? '산출 대기' : `${result.total}/100`}</strong></div>
+        <p>{result.total === null ? `18개 중 ${result.size - result.assessed}문항의 평가가 남았습니다.` : '영역별 점수와 후속 조치를 확인하세요.'}</p>
+      </div>
       <div className="assessment-grid">{result.rows.map(row => <article key={row.id} className="assessment-card">
         <h3>{row.name}</h3><p><strong>{row.status}</strong> · {row.assessed}/{row.items.length}항목 평가</p>
-        {row.score !== null && <p><meter min="0" max="100" value={row.score} aria-label={row.name+' 점수'} /> {row.score}/100</p>}
+        {row.score !== null && <div className="assessment-score-line"><meter min="0" max="100" value={row.score} aria-label={row.name+' 점수'} /><strong>{row.score}/100</strong></div>}
         {row.missingEvidence > 0 && <p>2점 선택 중 확인 근거가 빠진 항목 {row.missingEvidence}개</p>}
         {row.score === null && <p>미평가 항목을 확인하면 이 영역의 점수가 표시됩니다.</p>}
         {(row.gaps > 0 || row.score === null) && <p>{row.action}</p>}
