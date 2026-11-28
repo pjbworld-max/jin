@@ -313,3 +313,13 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .diagnosis-review-list{padding-inline-start:18px}
 .diagnosis-review-list button{text-align:start}
 .quick-case-next{background:var(--mint-soft);padding:12px 14px;border-radius:8px;font-weight:650}
+.quick-case-origin{font-size:.9rem;color:var(--muted)}
+.quick-case-origin p{margin:4px 0}
+.quick-case-guide h3{margin-bottom:4px;font-size:1.1rem}
+.quick-case-guide ol{margin-top:6px;padding-inline-start:22px}
+.quick-case-guide li+li{margin-top:6px}
+.quick-case-guide dl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.quick-case-guide dl div,.quick-case-example{padding:9px 12px;border-radius:8px;background:var(--blue-soft)}
+.quick-case-guide dt,.quick-case-example strong{display:block;color:var(--blue);font-weight:750}
+.quick-case-guide dd{margin:0}
+.quick-case-example{font-size:.91rem}

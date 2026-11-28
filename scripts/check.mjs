@@ -4,6 +4,7 @@ import {validate} from '../lib/records.mjs';
 import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, scopeOptions} from '../lib/assessment.mjs';
 import {caseKey, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase} from '../lib/cases.mjs';
 import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
+import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../lib/improvement.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
@@ -157,3 +158,15 @@ const evidenceOnly = followUps({...blankAssessment(),template:'facility',answers
 assert.equal(evidenceOnly.kind, 'evidence');
 assert.match(evidenceOnly.action, /구역별 담당표/);
 console.log('PASS: follow-up scenarios, evidence sources and verification for every form');
+const facilityCase = makeFollowUpCase(id, '2027-01-01T00:00:00Z',
+  {...blankAssessment(),scope:'시설 정기점검',template:'facility'}, facilityFollowUp);
+delete facilityCase.values.check; // Cases from before verification guidance was saved.
+facilityCase.values.executionNote = '점검 구역과 인계 내용을 확인함.';
+const [oldFacilityCase] = listCases({[caseKey(id)]:JSON.stringify(facilityCase)});
+const facilityGuide = caseWorkGuide(oldFacilityCase);
+assert.match(facilityGuide.steps[0], /구역별 담당표와 대체 근무 인계표/);
+assert.match(facilityGuide.result, /별관 2층 점검 시간/);
+assert.match(facilityGuide.verify, /다음 교대/);
+assert.match(caseReport(oldFacilityCase, '점검 계획과 책임'), /실행 기록: 점검 구역과 인계 내용을 확인함/);
+assert.match(caseWorkGuide({...facilityCase,kind:'evidence'}).steps[1], /답|기록/);
+console.log('PASS: saved action steps, practical examples and legacy case notes');

@@ -1,12 +1,31 @@
 import Link from 'next/link';
 import { caseProgress, caseReport } from '../../lib/cases.mjs';
 import { fieldMeasure } from '../../lib/follow-up.mjs';
+import { caseWorkGuide } from '../../lib/follow-up-examples.mjs';
+
+function ActionGuide({ guide, isEvidence }) {
+  if (!guide) return null;
+  return <div className="quick-case-guide">
+    <h3>{isEvidence ? '무엇부터 확인할까요?' : '현장에서 이렇게 해보세요'}</h3>
+    <ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol>
+    <dl>
+      <div><dt>확인할 자료</dt><dd>{guide.sources.join(' · ')}</dd></div>
+      <div><dt>다시 확인할 때</dt><dd>{guide.when}</dd></div>
+    </dl>
+    <p className="quick-case-example"><strong>{guide.sampleSpecific ? '조치 기록 예시 · 가상' : '기록에 넣을 항목'}</strong>{guide.sample}</p>
+    <details className="diagnosis-extra"><summary>현장 시나리오와 다른 예시</summary>
+      <p><strong>{guide.questionSpecific ? '이 문항의 가상 시나리오' : '같은 영역의 가상 시나리오'}</strong> · {guide.scenario}</p>
+      <p><strong>다른 예시</strong> · {guide.alternative}</p>
+    </details>
+  </div>;
+}
 
 export default function QuickCase({ record, area, update, showCases, notice }) {
   const { values, actionDone } = record;
   const { status, complete } = caseProgress(record);
   const isEvidence = record.kind === 'evidence';
   const item = record.context?.items[Number(record.focus.split('-')[1])];
+  const guide = caseWorkGuide(record);
   const measure = fieldMeasure(values);
   const hasInvalidCounts = ['before','after'].some(key =>
     (values[`${key}Count`] || values[`${key}Total`]) && !measure[key]);
@@ -19,13 +38,13 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
       <div className="actions"><button type="button" onClick={showCases}>과제 목록</button>
         <Link className="cta" href="/assessment/#assessment-results">진단 결과로 돌아가기</Link></div>
     </header>
-    {item && <details className="paper diagnosis-extra"><summary>진단에서 가져온 내용</summary>
-      <p>{item.question}</p>
-      <p>{item.rating} · 기준일 {record.context.date || '미입력'}</p>
-      {item.evidence && <p>확인 근거 · {item.evidence}</p>}
-    </details>}
     <section className="paper diagnosis-card"><h2>{isEvidence ? '1. 자료나 현장 살피기' : '1. 현장에서 실행하기'}</h2>
+      {item && <div className="quick-case-origin">
+        <p><strong>관련 문항</strong> · {item.question}</p>
+        <p><strong>진단 응답</strong> · {item.rating}{item.evidence && ` / 내가 남긴 근거 · ${item.evidence}`}</p>
+      </div>}
       <p className="quick-case-next">{values.action || '확인하거나 실행할 일을 적어 주세요.'}</p>
+      <ActionGuide guide={guide} isEvidence={isEvidence} />
       <details className="diagnosis-extra"><summary>내용 수정 · 담당자와 날짜 추가</summary>
       <label className="note">{isEvidence ? '확인 방법' : '해볼 조치'}
         <textarea rows={2} maxLength={1200} value={values.action || ''} onChange={e => update('action',e.target.value)} />
@@ -35,13 +54,19 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
         <label className="note">확인 예정일 <small>선택</small><input type="date" value={values.due || ''} onChange={e => update('due',e.target.value)} /></label>
       </div>
       </details>
+      <details className="diagnosis-extra"><summary>{values.executionNote?.trim() ? '내 실행 기록 보기·수정' : '내 실행 기록 남기기 · 선택'}</summary>
+        <label className="note">실행 기록
+          <textarea rows={2} maxLength={1200} value={values.executionNote || ''} onChange={e => update('executionNote', e.target.value)} />
+        </label>
+      </details>
       <label className="check-control"><input type="checkbox" checked={Boolean(actionDone && values.action?.trim())}
         disabled={!values.action?.trim()} onChange={e => update('actionDone', e.target.checked)} />{isEvidence ? '자료 또는 현장을 살펴봤습니다' : '조치를 실행했습니다'}</label>
     </section>
     {actionDone && values.action?.trim() && <section className="paper diagnosis-card"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
-      <p>{values.check || (isEvidence ? '확인한 자료와 함께 실행 여부를 판단할 수 있게 됐는지 남기세요.' : '현장에서 어떤 변화가 있었는지 기록하세요.')}</p>
+      <p>{guide?.verify || values.check}</p>
+      {guide && <p className="quick-case-example"><strong>{guide.sampleSpecific ? '후속 확인 기록 예시 · 가상' : '후속 확인에 넣을 항목'}</strong>{guide.result}</p>}
       <label className="note">후속 확인 기록
-        <textarea rows={2} maxLength={1200} placeholder="예) 최근 조치 기록 5건을 다시 확인함" value={values.verificationEvidence || ''}
+        <textarea rows={2} maxLength={1200} placeholder="확인한 날짜, 자료 또는 관찰 내용, 남은 문제" value={values.verificationEvidence || ''}
           onChange={e => update('verificationEvidence',e.target.value)} />
       </label>
       <fieldset className="assessment-fieldset" disabled={!actionDone || !values.action?.trim() || !values.verificationEvidence?.trim()}>
