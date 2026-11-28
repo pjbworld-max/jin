@@ -15,7 +15,7 @@ export function ScoreLevelScale({ score }) {
     <ol className="score-level-scale" aria-label="자가진단 단계별 점수 구간">
       {assessmentScoreLevels.map(item => <li key={item.id} data-score-level={item.id}
         aria-current={item.id === level?.id ? 'true' : undefined}>
-        <b>{item.label}</b>
+        <b>{item.id === 'critical' && <i className="score-level-mark" aria-hidden="true" />}{item.label}</b>
         <span>{item.min}~{item.max}점</span>
         {item.id === level?.id && <small>현재 단계</small>}
       </li>)}

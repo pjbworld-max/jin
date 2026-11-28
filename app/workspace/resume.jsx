@@ -9,7 +9,7 @@ import {assess, assessmentKey, decodeAssessment} from '../../lib/assessment.mjs'
 import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords} from '../../lib/records.mjs';
-import {ScoreLevelBadge} from '../assessment/score-level';
+import {ScoreLevelBadge, ScoreLevelScale} from '../assessment/score-level';
 
 export default function Resume() {
   const [latest, setLatest] = useState(null);
@@ -31,6 +31,19 @@ export default function Resume() {
         <h1>안전나침반</h1>
         <p className="compass-tagline">우리 일터의 안전, 어디부터 바꿀까요?</p>
         <p>점검 범위를 고르고 한 문항씩 답하면, 현장에서 해볼 일 한 가지를 제안합니다.</p>
+      </div>
+      <div className="compass-score-panel">
+        <div className="compass-visual">
+          <div className="compass-orbit" aria-hidden="true"><i/><i/><i/></div>
+          <div className="compass-score">
+            <span>현재 자가진단</span><strong>{diagnosis?.total ?? '—'}<small> / 100</small></strong>
+            <span>{evaluated}/{diagnosis?.size ?? 18}항목 평가</span>
+            <ScoreLevelBadge score={diagnosis?.total} />
+          </div>
+        </div>
+        <ScoreLevelScale score={diagnosis?.total} />
+      </div>
+      <div className="compass-start">
         <div className="actions"><Link className="compass-primary" href={started ? '/assessment/#resume' : '/assessment/'}>
           {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : started ? '안전진단 이어하기' : '내 일터 진단하기'}
         </Link>
@@ -45,14 +58,6 @@ export default function Resume() {
             <Image src={programMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
             <span>재난·응급관리 <small>DADEM</small></span>
           </div>
-        </div>
-      </div>
-      <div className="compass-visual">
-        <div className="compass-orbit" aria-hidden="true"><i/><i/><i/></div>
-        <div className="compass-score">
-          <span>현재 자가진단</span><strong>{diagnosis?.total ?? '—'}<small> / 100</small></strong>
-          <span>{evaluated}/{diagnosis?.size ?? 18}항목 평가</span>
-          <ScoreLevelBadge score={diagnosis?.total} />
         </div>
       </div>
     </header>
