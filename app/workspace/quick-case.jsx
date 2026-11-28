@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { caseProgress, caseReport } from '../../lib/cases.mjs';
+import { caseProgress, caseReport, hasVerification, verificationChoices } from '../../lib/cases.mjs';
 import { fieldMeasure } from '../../lib/follow-up.mjs';
 import { caseWorkGuide } from '../../lib/follow-up-examples.mjs';
 
@@ -26,6 +26,8 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
   const isEvidence = record.kind === 'evidence';
   const item = record.context?.items[Number(record.focus.split('-')[1])];
   const guide = caseWorkGuide(record);
+  const verificationChecks = values.verificationChecks ?? [];
+  const canReview = hasVerification(record);
   const measure = fieldMeasure(values);
   const hasInvalidCounts = ['before','after'].some(key =>
     (values[`${key}Count`] || values[`${key}Total`]) && !measure[key]);
@@ -64,23 +66,37 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
     </section>
     {actionDone && values.action?.trim() && <section className="paper diagnosis-card"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
       <p>{guide?.verify || values.check}</p>
-      {guide && <p className="quick-case-example"><strong>{guide.sampleSpecific ? '후속 확인 기록 예시 · 가상' : '후속 확인에 넣을 항목'}</strong>{guide.result}</p>}
-      <label className="note">후속 확인 기록
-        <textarea rows={2} maxLength={1200} placeholder="확인한 날짜, 자료 또는 관찰 내용, 남은 문제" value={values.verificationEvidence || ''}
-          onChange={e => update('verificationEvidence',e.target.value)} />
-      </label>
-      <fieldset className="assessment-fieldset" disabled={!actionDone || !values.action?.trim() || !values.verificationEvidence?.trim()}>
-        <legend>검토 결과</legend>
+      <fieldset className="assessment-fieldset assessment-evidence">
+        <legend>무엇으로 다시 확인했나요?</legend>
+        <div className="assessment-checks">
+          {verificationChoices(record).map(([id,label]) => <label key={id}>
+            <input type="checkbox" checked={verificationChecks.includes(id)}
+              onChange={e => update('verificationChecks', e.target.checked
+                ? [...verificationChecks,id] : verificationChecks.filter(key => key !== id))} />
+            <span>{label}</span>
+          </label>)}
+        </div>
+      </fieldset>
+      <p className="assessment-hint">{canReview ? '아래에서 확인 결과를 선택하세요.' : '실제로 확인한 근거를 하나 이상 체크하세요.'}</p>
+      <fieldset className="assessment-fieldset assessment-evidence" disabled={!canReview}>
+        <legend>{isEvidence ? '확인 결과는 어떤가요?' : '조치 후 달라졌나요?'}</legend>
         <div className="assessment-choices">
           {[
-            ['effective',isEvidence ? '근거 확보' : '효과 확인'],
-            ['partial',isEvidence ? '추가 확인 필요' : '일부 개선'],
-            ['ineffective',isEvidence ? '근거 확보 못함' : '개선 확인 못함'],
+            ['effective',isEvidence ? '근거 확보' : '개선됐어요'],
+            ['partial',isEvidence ? '추가 확인 필요' : '일부만 나아졌어요'],
+            ['ineffective',isEvidence ? '근거 확보 못함' : '개선을 확인하지 못했어요'],
           ].map(([value,label]) => <button type="button" key={value} aria-pressed={values.outcome === value}
             onClick={() => update('outcome', values.outcome === value ? '' : value)}>{label}</button>)}
         </div>
       </fieldset>
-      {!complete && <p className="assessment-hint">관찰한 내용을 한 줄로 남기면 검토 결과를 선택할 수 있습니다.</p>}
+      <details className="diagnosis-extra">
+        <summary>{values.verificationEvidence?.trim() ? '저장된 메모 보기·수정' : '메모 추가 · 선택'}</summary>
+        {guide && <p className="quick-case-example"><strong>{guide.sampleSpecific ? '후속 확인 기록 예시 · 가상' : '메모에 넣을 항목'}</strong>{guide.result}</p>}
+        <label className="note">후속 확인 메모
+          <textarea rows={2} maxLength={1200} value={values.verificationEvidence || ''}
+            onChange={e => update('verificationEvidence',e.target.value)} />
+        </label>
+      </details>
       {complete && isEvidence && <Link className="cta" href={`/assessment/#question-${record.focus}`}>진단 문항에서 응답 다시 검토</Link>}
       <details open={measure.before || measure.after ? true : undefined}>
         <summary>현장 수치 전후 비교 · 선택</summary>

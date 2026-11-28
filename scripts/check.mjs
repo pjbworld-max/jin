@@ -168,6 +168,14 @@ assert.match(facilityGuide.steps[0], /구역별 담당표와 대체 근무 인�
 assert.match(facilityGuide.result, /별관 2층 점검 시간/);
 assert.match(facilityGuide.verify, /다음 교대/);
 assert.match(caseReport(oldFacilityCase, '점검 계획과 책임'), /실행 기록: 점검 구역과 인계 내용을 확인함/);
+const checkOnly = {...oldFacilityCase, actionDone:true, values:{
+  ...oldFacilityCase.values, verificationChecks:['one','one','invalid'], outcome:'effective',
+}};
+const [restoredCheckOnly] = listCases({[caseKey(id)]:JSON.stringify(checkOnly)});
+assert.deepEqual(restoredCheckOnly.values.verificationChecks, ['one']);
+assert.equal(caseProgress(restoredCheckOnly).status, '효과 확인 완료');
+assert.match(caseReport(restoredCheckOnly, '점검 계획과 책임'), /체크한 후속 근거: 구역별 담당표/);
+assert.equal(caseProgress({...restoredCheckOnly, values:{...restoredCheckOnly.values, verificationChecks:[]}}).status, '후속 확인 대기');
 assert.match(caseWorkGuide({...facilityCase,kind:'evidence'}).steps[1], /답|기록/);
 console.log('PASS: saved action steps, practical examples and legacy case notes');
 const partial = {...blankAssessment(), scope:'시설 정기점검', template:'facility',

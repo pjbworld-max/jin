@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
-import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, listCases, makeCase } from '../../lib/cases.mjs';
+import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, hasVerification, listCases, makeCase } from '../../lib/cases.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 import QuickCase from './quick-case';
 
@@ -76,6 +76,9 @@ export default function Workspace() {
     const next = field === 'actionDone'
       ? {...active, updatedAt:timestamp, actionDone:value, values:value ? active.values : {...active.values,outcome:''}}
       : {...active, updatedAt:timestamp, values:{...active.values, [field]:value}};
+    if (next.focus && (field === 'verificationChecks' || field === 'verificationEvidence') && !hasVerification(next)) {
+      next.values.outcome = '';
+    }
     setActive(next);
     try {
       saveRecord(caseKey(next.id), JSON.stringify(next));
