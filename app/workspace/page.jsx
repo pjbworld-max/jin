@@ -108,8 +108,8 @@ export default function Workspace() {
   }
 
   if (!active) return <main className="shell">
-    <header className="hero"><p>12~14장 실습</p><h1>개선과제 작업공간</h1>
-      <p>작업을 분석하고, 수행 격차를 확인한 뒤, 개선 조치와 그 효과를 한 사례에 기록합니다.</p>
+    <header className="hero"><h1>개선과제 작업공간</h1>
+      <p>진단에서 저장한 과제를 이어서 진행하거나, 현장에서 발견한 문제를 새 사례로 기록하세요.</p>
       {sourceLabel(launchSource) && <p>안전진단에서 선택한 영역 · {sourceLabel(launchSource)}</p>}
     </header>
     <section className="paper"><h2>새 사례 시작</h2>
@@ -148,7 +148,7 @@ export default function Workspace() {
         {item.chapter}장 {item.title} <small>{progress.steps[index].answered}/{progress.steps[index].size} 작성</small>
       </button>)}</nav>
     <section className="paper"><h2>{current.title}</h2>
-      <details className="case-guide"><summary>{current.chapter}장 학습 근거 보기</summary>
+      <details className="case-guide"><summary>관련 서브노트 참고 · 제{current.chapter}장</summary>
         <p>{current.guide}</p>
         <Link href={`/chapters/${current.chapter}/#${current.anchor}`} target="_blank" rel="noopener">관련 서브노트 새 창에서 열기</Link>
       </details>
