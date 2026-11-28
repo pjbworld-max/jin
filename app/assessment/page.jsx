@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FollowUp from './follow-up';
 import ScoreStatus from './score-status';
+import SafetyGuide from './safety-guide';
 import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, hasAssessmentInput, reportText, restartAssessment } from '../../lib/assessment.mjs';
@@ -183,12 +184,15 @@ export default function Assessment() {
 
   return <main className="shell assessment-screen">
     <header className="hero diagnosis-hero">
-      <h1>우리 일터 안전진단</h1>
-      <p>점검하고, 현장에서 할 일 한 가지를 정하세요.</p>
-      <ol className="diagnosis-steps" aria-label="진단 순서">
-        {[['scope','범위 선택'],['questions','문항 답변'],['result','결과와 할 일']].map(([id,label],i) =>
-          <li key={id} aria-current={view === id ? 'step' : undefined}>{i + 1}. {label}</li>)}
-      </ol>
+      <div className="diagnosis-hero-copy">
+        <h1>우리 일터 안전진단</h1>
+        <p>점검하고, 현장에서 할 일 한 가지를 정하세요.</p>
+        <ol className="diagnosis-steps" aria-label="진단 순서">
+          {[['scope','범위 선택'],['questions','문항 답변'],['result','결과와 할 일']].map(([id,label],i) =>
+            <li key={id} aria-current={view === id ? 'step' : undefined}>{i + 1}. {label}</li>)}
+        </ol>
+      </div>
+      <SafetyGuide stage={restart ? 'scope' : view} complete={result.total !== null} />
     </header>
     {!restart && ready && hasAssessmentInput(record) && <div className="diagnosis-card">
       <button type="button" className="diagnosis-secondary" onClick={() => setRestart(true)}>현재 진단 다시 시작</button>
