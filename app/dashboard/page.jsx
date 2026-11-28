@@ -44,6 +44,7 @@ export default function Dashboard() {
     <section className="paper"><h2>안전관리시스템 자가점검</h2>
       <p>평가 가능 {diagnosis.assessed}/{diagnosis.size}항목 · 종합 점수 {diagnosis.total === null ? '미산출' : `${diagnosis.total}/100`}</p>
       <Link href="/assessment/">안전진단 열기</Link>
+      {' · '}<Link href="/improvement/">목표 점수와 진단 변화</Link>
     </section>
     <section className="paper"><h2>개선과제</h2>
       {!cases.length && <p>아직 작성한 사례가 없습니다.</p>}

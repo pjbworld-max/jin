@@ -85,7 +85,7 @@ export default function Assessment() {
           <Link className="cta" href={`/workspace/?from=${row.id}`}>{row.id === 'training' ? '훈련 격차 분석하기' : '이 영역의 개선과제 시작'}</Link>}
         <p>관련 학습 {row.follow.map(n => <Link className="follow-link" key={n} href={`/chapters/${n}/`}>{n}장</Link>)}</p>
       </article>)}</div>
-      <div className="actions"><button onClick={copy}>결과 복사</button><button onClick={download}>결과 내려받기</button><Link href="/dashboard/">전체 기록 백업</Link></div>
+      <div className="actions"><Link className="cta" href="/improvement/">목표 설정과 개선 체크리스트</Link><button onClick={copy}>결과 복사</button><button onClick={download}>결과 내려받기</button><Link href="/dashboard/">전체 기록 백업</Link></div>
       <p role="status">{copyStatus}</p>
       <details open={copyStatus.startsWith('자동 복사') || undefined}><summary>결과 텍스트 보기</summary><textarea className="assessment-report" aria-label="진단 결과 텍스트" readOnly value={report} /></details>
     </section>
