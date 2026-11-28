@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
+import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
 import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, listCases, makeCase } from '../../lib/cases.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 import QuickCase from './quick-case';
 
-function sourceLabel(source) {
-  return domains.find(domain => domain.id === source)?.name;
+function sourceLabel(source, record) {
+  return (record ? assessmentDomains(record) : domains).find(domain => domain.id === source)?.name;
 }
 
 function nextIncompleteStep(record) {
@@ -60,7 +60,7 @@ export default function Workspace() {
     try {
       const id = crypto.randomUUID().replaceAll('-', '');
       const assessment = decodeAssessment(readRecords().entries[assessmentKey]);
-      const record = makeCase(id, launchSource, new Date().toISOString(), scope, diagnosisContext(assessment, launchSource));
+      const record = makeCase(id, launchSource, new Date().toISOString(), scope, diagnosisContext(assessment, launchSource), assessment.template);
       saveRecord(caseKey(id), JSON.stringify(record));
       setCases(listCases(readRecords().entries));
       setRequestedScope('');
@@ -97,7 +97,7 @@ export default function Workspace() {
   async function copyReport() {
     setShowReport(true);
     try {
-      await navigator.clipboard.writeText(caseReport(active, sourceLabel(active.source)));
+      await navigator.clipboard.writeText(caseReport(active, sourceLabel(active.source, active)));
       setNotice('개선과제 기록을 복사했습니다.');
     } catch {
       setNotice('아래 결과 텍스트를 선택해 복사하세요.');
@@ -126,13 +126,13 @@ export default function Workspace() {
     </section>
   </main>;
 
-  if (active.focus) return <QuickCase record={active} area={sourceLabel(active.source)} update={update} showCases={showCases} notice={notice} />;
+  if (active.focus) return <QuickCase record={active} area={sourceLabel(active.source, active)} update={update} showCases={showCases} notice={notice} />;
 
   const current = caseSteps[step];
   const progress = caseProgress(active);
   return <main className="shell">
     <header className="hero"><p>개선과제 · {progress.status}</p><h1>{active.scope}</h1>
-      {sourceLabel(active.source) && <p>안전진단에서 선택한 영역 · {sourceLabel(active.source)}</p>}
+      {sourceLabel(active.source, active) && <p>안전진단에서 선택한 영역 · {sourceLabel(active.source, active)}</p>}
       <button onClick={showCases}>사례 목록</button></header>
     {active.context && <details className="paper"><summary>사례를 시작할 때의 안전진단 근거</summary>
       <p>진단 기준일 {active.context.date || '미입력'}</p>
@@ -174,7 +174,7 @@ export default function Workspace() {
         <button onClick={() => setShowReport(!showReport)}>{showReport ? '텍스트 접기' : '전체 기록 보기'}</button>
         <Link href="/dashboard/">JSON 백업</Link></div>
       <p role="status">{notice}</p>
-      {showReport && <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(active, sourceLabel(active.source))}/>}
+      {showReport && <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(active, sourceLabel(active.source, active))}/>}
     </section>
   </main>;
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
-import {assessmentKey, decodeAssessment} from '../../lib/assessment.mjs';
+import {assessmentKey, assessmentTemplateLabel, decodeAssessment} from '../../lib/assessment.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, lessons, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords, saveRecord} from '../../lib/records.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
@@ -49,12 +49,13 @@ export default function Improvement() {
     update({...plan, checklist}, '체크리스트를 저장했습니다.');
   }
 
-  const trackedCases = plan.baseline ? cases.filter(record => record.scope === plan.baseline.scope.trim()) : cases;
+  const trackedCases = plan.baseline ? cases.filter(record => record.scope === plan.baseline.scope.trim() && record.template === plan.baseline.template) : cases;
   return <main className="shell">
     <header className="hero compass-header"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
       <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></header>
     <section className="paper"><h2>내 진단 점수의 변화</h2>
       {plan.baseline && <p>점검 범위 <strong>{plan.baseline.scope}</strong> · 기준일 {plan.baseline.date || '미입력'}{plan.recent && ` · 재진단일 ${plan.recent.date || '미입력'}`}</p>}
+      {plan.baseline && <p>문항 양식 · {assessmentTemplateLabel(plan.baseline)}</p>}
       <div className="score-strip">
         <div><span>기준 점수</span><strong>{result.baseline ?? '—'}</strong></div>
         <div><span>목표 점수</span><strong>{plan.target ?? '—'}</strong></div>

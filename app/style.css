@@ -105,6 +105,7 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .assessment-fieldset{border:0;margin:0;min-inline-size:0;padding:0}
 .assessment-fieldset legend{font-weight:700;padding:0;margin:0 0 7px}
 .assessment-date{max-width:235px}
+#custom-scope select{display:block;max-width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border:1px solid #88a79a;border-radius:8px;color:var(--ink);background:white;font:inherit}
 .assessment-choices{display:flex;flex-wrap:wrap;gap:7px}
 .assessment-choices button{min-height:44px;padding:7px 12px;background:#fff;border-color:#8ba99d;font-size:.92rem;line-height:1.3;font-weight:650}
 .assessment-choices button[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}

@@ -6,23 +6,50 @@ import { useRouter } from 'next/navigation';
 import FollowUp from './follow-up';
 import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
-import { assess, assessmentKey, blankAssessment, decodeAssessment, options, reportText, scopeOptions } from '../../lib/assessment.mjs';
-import { readRecords, saveRecord } from '../../lib/records.mjs';
+import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, options, reportText } from '../../lib/assessment.mjs';
+import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
 
 export default function Assessment() {
   const router = useRouter();
   const [record, setRecord] = useState(blankAssessment);
   const [ready, setReady] = useState(false);
   const [customScope, setCustomScope] = useState(false);
+  const [hasLegacy, setHasLegacy] = useState(false);
   const [status, setStatus] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const [followUpNotice, setFollowUpNotice] = useState('');
   useEffect(() => {
-    const saved = decodeAssessment(readRecords().entries[assessmentKey]);
+    const {entries} = readRecords();
+    const saved = decodeAssessment(entries[assessmentKey]);
     setRecord(saved);
-    setCustomScope(Boolean(saved.scope && !scopeOptions.includes(saved.scope)));
+    setCustomScope(saved.custom);
+    setHasLegacy(Boolean(entries[assessmentDraftKey(blankAssessment())]));
     setReady(true);
   }, []);
+
+  function selectTemplate(template, scope, custom = false) {
+    const data = readRecords();
+    const fresh = {...blankAssessment(), template, scope, custom};
+    const currentKey = assessmentDraftKey(record);
+    const nextKey = assessmentDraftKey(fresh);
+    if (currentKey === nextKey) {
+      setCustomScope(custom);
+      return;
+    }
+    const shouldKeep = record.scope.trim() || record.date || Object.values(record.answers).some(Boolean);
+    if (shouldKeep) data.entries[currentKey] = JSON.stringify(record);
+    const next = data.entries[nextKey] ? decodeAssessment(data.entries[nextKey]) : fresh;
+    data.entries[assessmentKey] = JSON.stringify(next);
+    try {
+      writeRecords(data);
+      setRecord(next);
+      setCustomScope(next.custom);
+      setHasLegacy(Boolean(data.entries[assessmentDraftKey(blankAssessment())]));
+      setStatus(template ? `${assessmentTemplateLabel(next)} 문항을 열었습니다.` : '이전에 저장한 공통 진단을 열었습니다.');
+    } catch {
+      setStatus('브라우저에 기록을 저장하지 못했습니다. 현재 진단은 그대로 열려 있습니다.');
+    }
+  }
 
   function update(next) {
     setRecord(next);
@@ -41,7 +68,7 @@ export default function Assessment() {
       const scope = record.scope.trim();
       if (!scope) return;
       const existing = listCases(readRecords().entries).find(entry =>
-        entry.scope === scope && entry.focus === item.id && entry.kind === item.kind && !entry.actionDone);
+        entry.scope === scope && (entry.template || '') === record.template && entry.focus === item.id && entry.kind === item.kind && !entry.actionDone);
       const task = existing ?? makeFollowUpCase(crypto.randomUUID().replaceAll('-', ''), new Date().toISOString(), {...record, scope}, item);
       if (!existing) saveRecord(caseKey(task.id), JSON.stringify(task));
       router.push(`/workspace/?case=${task.id}`);
@@ -105,18 +132,29 @@ export default function Assessment() {
       <fieldset className="assessment-fieldset" disabled={!ready}>
         <legend>점검 범위</legend>
         <div className="assessment-choices">
-          {scopeOptions.map(scope => <button type="button" key={scope} aria-pressed={record.scope === scope}
-            onClick={() => { setCustomScope(false); update({...record, scope}); }}>{scope}</button>)}
+          {assessmentTemplates.map(({id, label}) => <button type="button" key={id} aria-pressed={!record.custom && record.template === id}
+            onClick={() => selectTemplate(id, label)}>{label}</button>)}
           <button type="button" aria-expanded={customScope} aria-controls="custom-scope"
-            onClick={() => setCustomScope(!customScope)}>직접 입력</button>
+            onClick={() => {
+              if (!record.custom) selectTemplate(record.template || 'general', '', true);
+              else setCustomScope(!customScope);
+            }}>직접 입력</button>
+          {hasLegacy && record.template && <button type="button" onClick={() => selectTemplate('', '')}>기존 공통 진단 열기</button>}
         </div>
+        <p className="assessment-hint">범위나 양식을 바꾸면 그에 맞는 문항과 저장된 응답을 엽니다.</p>
         <div id="custom-scope" hidden={!customScope}>
+          <label className="note">사용할 문항 양식
+            <select value={record.template || 'general'} onChange={e => selectTemplate(e.target.value, record.scope, true)}>
+              {assessmentTemplates.map(({id,label}) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
           <label className="note">세부 점검 범위
-            <input maxLength={100} placeholder="예) 본관 지하 1층 기계실 정기점검" value={scopeOptions.includes(record.scope) ? '' : record.scope}
+            <input maxLength={100} placeholder="예) 본관 야간 대피훈련" value={record.scope}
               onChange={e => update({...record,scope:e.target.value})}/>
           </label>
+          <p className="assessment-hint">직접 입력한 범위는 문항 양식마다 한 건씩 저장됩니다.</p>
         </div>
-        {record.scope && !scopeOptions.includes(record.scope) && !customScope && <p className="assessment-hint">선택한 범위 · {record.scope}</p>}
+        {record.scope && !customScope && <p className="assessment-hint">선택한 범위 · {record.scope} / 문항 양식 · {assessmentTemplateLabel(record)}</p>}
       </fieldset>
       <label className="note assessment-date">기준일<input disabled={!ready} type="date" value={record.date} onChange={e => update({...record,date:e.target.value})}/></label>
       <p>5장 안전관리시스템 개념 기반의 자체 점검입니다. 공식 안전관리등급이나 현장 안전 판정을 대신하지 않습니다.</p>
@@ -151,7 +189,7 @@ export default function Assessment() {
           <details className="assessment-guide">
             <summary>판단 기준과 근거 예시</summary>
             <p>{check}</p>
-            <p><strong>가상 예시</strong> · {example}</p>
+            {example && <p><strong>가상 예시</strong> · {example}</p>}
           </details>
           {['1','2'].includes(selected) && <fieldset className="assessment-fieldset assessment-evidence" disabled={!ready}>
             <legend>확인한 근거 <span>{selected === '2' ? '체크 또는 메모 1개 이상' : '선택'}</span></legend>
