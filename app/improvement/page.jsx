@@ -5,16 +5,21 @@ import {useEffect, useState} from 'react';
 import {assessmentKey, decodeAssessment} from '../../lib/assessment.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, lessons, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords, saveRecord} from '../../lib/records.mjs';
+import {caseProgress, listCases} from '../../lib/cases.mjs';
+import {fieldMeasure} from '../../lib/follow-up.mjs';
 
 export default function Improvement() {
   const [plan, setPlan] = useState(emptyImprovement);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState('');
   const [target, setTarget] = useState('');
+  const [cases, setCases] = useState([]);
   const result = summarizeImprovement(plan);
 
   useEffect(() => {
-    const stored = decodeImprovement(readRecords().entries[improvementKey]);
+    const {entries} = readRecords();
+    const stored = decodeImprovement(entries[improvementKey]);
+    setCases(listCases(entries).filter(record => record.focus && record.kind === 'action'));
     setPlan(stored);
     setTarget(stored.target ?? '');
     setReady(true);
@@ -39,11 +44,12 @@ export default function Improvement() {
     } catch (error) { setNotice(error.message); }
   }
 
-  function setItem(id, evidence, done) {
-    const checklist = {...plan.checklist, [id]:{evidence, done:done && Boolean(evidence.trim())}};
+  function setItem(id, item) {
+    const checklist = {...plan.checklist, [id]:{...item, done:item.done && Boolean(item.evidence.trim())}};
     update({...plan, checklist}, '체크리스트를 저장했습니다.');
   }
 
+  const trackedCases = plan.baseline ? cases.filter(record => record.scope === plan.baseline.scope.trim()) : cases;
   return <main className="shell">
     <header className="hero compass-header"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
       <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></header>
@@ -68,10 +74,23 @@ export default function Improvement() {
       </form>}
       <p role="status">{notice}</p>
     </section>
+    {trackedCases.length > 0 && <section className="paper"><h2>현장 조치와 효과 확인</h2>
+      <p>{plan.baseline ? `점검 범위 · ${plan.baseline.scope}` : '진단에서 등록한 개선과제별 기록입니다.'}</p>
+      <ul className="field-measure-list">
+        {trackedCases.map(record => {
+          const {label,before,after} = fieldMeasure(record.values);
+          return <li key={record.id}>
+            <Link href={`/workspace/?case=${record.id}`}>{record.values.action || '개선과제 보기'}</Link>
+            <span>{caseProgress(record).status}</span>
+            {(before || after) && <p><strong>{label}</strong> · {before || '미입력'} → {after || '미입력'}</p>}
+          </li>;
+        })}
+      </ul>
+    </section>}
     {plan.baseline && <section className="paper"><h2>개선 체크리스트</h2>
-      <p>{result.done}/{result.rows.length}개 확인 · 기준 점수가 낮은 영역부터 표시합니다.</p>
+      <p>조치 완료 {result.done}/{result.rows.length}개 · 후속 확인 기록 {Object.values(plan.checklist).filter(item => item.done && item.effect?.trim()).length}개</p>
       <div className="improvement-list">{result.rows.map(row => {
-        const item = plan.checklist[row.id] ?? {evidence:'',done:false};
+        const item = plan.checklist[row.id] ?? {evidence:'',done:false,effect:''};
         return <article className="assessment-card" key={row.id}>
           <h3>{row.name}</h3><p>기준 {row.score}/100{row.recentScore !== null && ` → 재진단 ${row.recentScore}/100`} · {row.status}</p>
           <p><strong>{row.score === 100 ? '유지할 점' : '먼저 해볼 일'}</strong> {row.action}</p>
@@ -79,12 +98,16 @@ export default function Improvement() {
           <details><summary>교훈과 참고할 장</summary><p>{lessons[row.id]}</p>
             {row.follow.map(n => <Link className="follow-link" key={n} href={`/chapters/${n}/`}>제{n}장</Link>)}
           </details>
-          <label className="note">{row.name} 조치 및 확인 근거
-            <textarea rows={2} maxLength={500} value={item.evidence} onChange={e => setItem(row.id,e.target.value,item.done)}
-              placeholder="예: 개선한 내용과 관찰 결과를 한 줄씩 적으세요." />
+          <label className="note">{row.name} 조치 기록
+            <textarea rows={2} maxLength={500} value={item.evidence} onChange={e => setItem(row.id,{...item,evidence:e.target.value})}
+              placeholder="예) 실제로 실행한 조치를 한 줄로 적으세요." />
           </label>
           <label className="check-control"><input type="checkbox" disabled={!item.evidence.trim()} checked={item.done}
-            onChange={e => setItem(row.id,item.evidence,e.target.checked)} /> 조치 결과 확인</label>
+            onChange={e => setItem(row.id,{...item,done:e.target.checked})} /> 조치 완료</label>
+          {item.done && <label className="note">{row.name} 효과 확인 기록
+            <textarea rows={2} maxLength={500} value={item.effect} onChange={e => setItem(row.id,{...item,effect:e.target.value})}
+              placeholder="예) 조치 뒤 다시 점검해 달라진 점이나 남은 문제를 적으세요." />
+          </label>}
         </article>;
       })}</div>
     </section>}

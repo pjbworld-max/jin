@@ -2,15 +2,21 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import FollowUp from './follow-up';
+import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
+import { followUps } from '../../lib/follow-up.mjs';
 import { assess, assessmentKey, blankAssessment, decodeAssessment, options, reportText, scopeOptions } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 
 export default function Assessment() {
+  const router = useRouter();
   const [record, setRecord] = useState(blankAssessment);
   const [ready, setReady] = useState(false);
   const [customScope, setCustomScope] = useState(false);
   const [status, setStatus] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
+  const [followUpNotice, setFollowUpNotice] = useState('');
   useEffect(() => {
     const saved = decodeAssessment(readRecords().entries[assessmentKey]);
     setRecord(saved);
@@ -29,6 +35,20 @@ export default function Assessment() {
   }
   const result = assess(record);
   const report = reportText(record, result);
+  const followUpItems = followUps(record);
+  function addCase(item) {
+    try {
+      const scope = record.scope.trim();
+      if (!scope) return;
+      const existing = listCases(readRecords().entries).find(entry =>
+        entry.scope === scope && entry.focus === item.id && entry.kind === item.kind && !entry.actionDone);
+      const task = existing ?? makeFollowUpCase(crypto.randomUUID().replaceAll('-', ''), new Date().toISOString(), {...record, scope}, item);
+      if (!existing) saveRecord(caseKey(task.id), JSON.stringify(task));
+      router.push(`/workspace/?case=${task.id}`);
+    } catch {
+      setFollowUpNotice('개선과제를 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
+    }
+  }
   const nextArea = result.rows.find(row => row.answered < row.items.length);
   const needsScope = !record.scope.trim();
   const nextHref = needsScope ? '#assessment-scope' : nextArea ? `#area-${nextArea.id}` : '#assessment-results';
@@ -120,7 +140,7 @@ export default function Assessment() {
         const memo = record.evidence[id] || '';
         const hasEvidence = checks.length > 0 || Boolean(memo.trim());
         const state = selected === 'unknown' ? 'deferred' : selected === '2' && !hasEvidence ? 'waiting' : selected ? 'checked' : 'empty';
-        return <li key={id} data-state={state}>
+        return <li key={id} id={`question-${id}`} tabIndex={-1} data-state={state}>
           <fieldset className="assessment-fieldset" disabled={!ready}>
             <legend>{question}</legend>
             <div className="assessment-choices assessment-ratings">
@@ -156,6 +176,8 @@ export default function Assessment() {
       <a className="assessment-return" href="#assessment-overview-title">점검 영역 목록으로 ↑</a>
     </section>)}
     <section className="paper assessment-section" id="assessment-results" tabIndex={-1}><h2>진단 결과</h2>
+      <FollowUp items={followUpItems} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice} />
+      {!followUpItems.length && result.total === null && <p>응답을 선택하면 보완할 항목과 확인할 근거가 여기에 나타납니다.</p>}
       <div className="assessment-score-banner">
         <div><span>종합 점수</span><strong>{result.total === null ? '산출 대기' : `${result.total}/100`}</strong></div>
         <p>{result.total === null ? `18개 중 ${result.size - result.assessed}문항의 평가가 남았습니다.` : '영역별 점수와 후속 조치를 확인하세요.'}</p>

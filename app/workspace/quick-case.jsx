@@ -1,0 +1,79 @@
+import Link from 'next/link';
+import { caseProgress, caseReport } from '../../lib/cases.mjs';
+import { fieldMeasure } from '../../lib/follow-up.mjs';
+
+export default function QuickCase({ record, area, update, showCases, notice }) {
+  const { values, actionDone } = record;
+  const { status, complete } = caseProgress(record);
+  const isEvidence = record.kind === 'evidence';
+  const item = record.context?.items[Number(record.focus.split('-')[1])];
+  const measure = fieldMeasure(values);
+  const hasInvalidCounts = ['before','after'].some(key =>
+    (values[`${key}Count`] || values[`${key}Total`]) && !measure[key]);
+
+  return <main className="shell">
+    <header className="hero">
+      <p>{isEvidence ? '근거 확인 과제' : '개선과제'} · {status}</p>
+      <h1>{item?.question || '후속 과제'}</h1>
+      <p>{record.scope} · {area}</p>
+      <div className="actions"><button type="button" onClick={showCases}>과제 목록</button>
+        <Link className="cta" href="/assessment/#assessment-results">진단 결과로 돌아가기</Link></div>
+    </header>
+    {item && <section className="paper"><h2>진단에서 가져온 내용</h2>
+      <p>{item.rating} · 기준일 {record.context.date || '미입력'}</p>
+      {item.evidence && <p>확인 근거 · {item.evidence}</p>}
+    </section>}
+    <section className="paper"><h2>1. {isEvidence ? '확인할 일' : '실행할 조치'}</h2>
+      <label className="note">{isEvidence ? '확인 방법' : '해볼 조치'}
+        <textarea rows={2} maxLength={1200} value={values.action || ''} onChange={e => update('action',e.target.value)} />
+      </label>
+      <div className="quick-case-fields">
+        <label className="note">담당 역할 <small>선택</small><input maxLength={100} value={values.owner || ''} onChange={e => update('owner',e.target.value)} /></label>
+        <label className="note">확인 예정일 <small>선택</small><input type="date" value={values.due || ''} onChange={e => update('due',e.target.value)} /></label>
+      </div>
+      <label className="check-control"><input type="checkbox" checked={Boolean(actionDone && values.action?.trim())}
+        disabled={!values.action?.trim()} onChange={e => update('actionDone', e.target.checked)} />{isEvidence ? '자료 또는 현장을 살펴봤습니다' : '조치를 실행했습니다'}</label>
+    </section>
+    <section className="paper"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
+      <p>{isEvidence ? '확인한 자료와 함께 실행 여부를 판단할 수 있게 됐는지 남기세요.' : '현장에서 어떤 변화가 있었는지 기록하세요.'}</p>
+      <label className="note">후속 확인 기록
+        <textarea rows={2} maxLength={1200} placeholder="예) 최근 조치 기록 5건을 다시 확인함" value={values.verificationEvidence || ''}
+          onChange={e => update('verificationEvidence',e.target.value)} />
+      </label>
+      <fieldset className="assessment-fieldset" disabled={!actionDone || !values.action?.trim() || !values.verificationEvidence?.trim()}>
+        <legend>검토 결과</legend>
+        <div className="assessment-choices">
+          {[
+            ['effective',isEvidence ? '근거 확보' : '효과 확인'],
+            ['partial',isEvidence ? '추가 확인 필요' : '일부 개선'],
+            ['ineffective',isEvidence ? '근거 확보 못함' : '개선 확인 못함'],
+          ].map(([value,label]) => <button type="button" key={value} aria-pressed={values.outcome === value}
+            onClick={() => update('outcome', values.outcome === value ? '' : value)}>{label}</button>)}
+        </div>
+      </fieldset>
+      {!complete && <p className="assessment-hint">실행 여부를 체크하고 후속 확인 기록을 남기면 검토 결과를 선택할 수 있습니다.</p>}
+      {complete && isEvidence && <Link className="cta" href={`/assessment/#question-${record.focus}`}>진단 문항에서 응답 다시 검토</Link>}
+      <details open={measure.before || measure.after ? true : undefined}>
+        <summary>현장 수치 전후 비교 · 선택</summary>
+        <label className="note">무엇을 셌나요?
+          <input maxLength={100} placeholder="예) 기한 안에 마친 조치" value={values.metric || ''} onChange={e => update('metric',e.target.value)} />
+        </label>
+        <div className="quick-case-fields">
+          {[['before','조치 전'],['after','조치 후']].map(([key,label]) => <fieldset key={key} className="assessment-fieldset">
+            <legend>{label}</legend>
+            <label className="note">조건에 맞은 건수<input inputMode="numeric" maxLength={5} value={values[`${key}Count`] || ''}
+              onChange={e => update(`${key}Count`,e.target.value.replace(/\D/g,''))} /></label>
+            <label className="note">확인한 전체 건수<input inputMode="numeric" maxLength={5} value={values[`${key}Total`] || ''}
+              onChange={e => update(`${key}Total`,e.target.value.replace(/\D/g,''))} /></label>
+          </fieldset>)}
+        </div>
+        {hasInvalidCounts && <p className="assessment-hint">지표 이름을 적고 전체 건수를 1 이상, 조건에 맞은 건수를 전체 건수 이하로 입력하세요.</p>}
+        {(measure.before || measure.after) && <p className="quick-case-metric"><strong>{measure.label}</strong> · {measure.before || '미입력'} → {measure.after || '미입력'}</p>}
+      </details>
+      <p role="status">{notice}</p>
+      <details><summary>기록 텍스트 보기</summary>
+        <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(record, area)} />
+      </details>
+    </section>
+  </main>;
+}

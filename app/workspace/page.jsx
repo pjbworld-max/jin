@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react';
 import { assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
 import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, listCases, makeCase } from '../../lib/cases.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
+import QuickCase from './quick-case';
 
 function sourceLabel(source) {
   return domains.find(domain => domain.id === source)?.name;
 }
 
 function nextIncompleteStep(record) {
+  if (record.focus) return 0;
   const index = caseProgress(record).steps.findIndex(item => item.answered < item.size);
   return index < 0 ? caseSteps.length - 1 : index;
 }
@@ -70,7 +72,10 @@ export default function Workspace() {
   }
 
   function update(field, value) {
-    const next = {...active, updatedAt:new Date().toISOString(), values:{...active.values, [field]:value}};
+    const timestamp = new Date().toISOString();
+    const next = field === 'actionDone'
+      ? {...active, updatedAt:timestamp, actionDone:value, values:value ? active.values : {...active.values,outcome:''}}
+      : {...active, updatedAt:timestamp, values:{...active.values, [field]:value}};
     setActive(next);
     try {
       saveRecord(caseKey(next.id), JSON.stringify(next));
@@ -115,11 +120,13 @@ export default function Workspace() {
     <section className="paper"><h2>저장된 사례 이어하기</h2>
       {ready && !cases.length && <p>아직 작성한 사례가 없습니다.</p>}
       <ul className="case-list">{cases.map(record => <li key={record.id}>
-        <button onClick={() => openCase(record)}>{record.scope}</button>
+        <button onClick={() => openCase(record)}>{record.focus ? record.context?.items[Number(record.focus.split('-')[1])]?.question || record.scope : record.scope}</button>
         <span>{caseProgress(record).status}</span>
       </li>)}</ul>
     </section>
   </main>;
+
+  if (active.focus) return <QuickCase record={active} area={sourceLabel(active.source)} update={update} showCases={showCases} notice={notice} />;
 
   const current = caseSteps[step];
   const progress = caseProgress(active);
