@@ -24,6 +24,7 @@ export function Notes({ id, label, multiline = true, defaultValue = '' }) {
 const tocLabels = {
   summary: '핵심 개념', question: '복습과 응용', observation: '사례와 관찰',
   lab: '적용 실습', appendix: '그림·표·부록', connections: '장 간 연결', research: '논문 주제 예시',
+  glossary: '영어 약자·용어',
 };
 
 const learningStages = [
@@ -136,7 +137,49 @@ function ChapterMedia({ chapter, figures }) {
   </div>;
 }
 
-export default function Notebook({ chapter, figures, previous, next }) {
+function Glossary({ glossary }) {
+  const [query, setQuery] = useState('');
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s&.·/()–-]+/g, '');
+  const needle = normalize(query);
+  const groups = [
+    { title: '약자와 정식 영문 표기', entries: glossary.abbreviations },
+    { title: '함께 읽을 영어 용어', entries: glossary.terms },
+  ].map(group => ({
+    ...group,
+    entries: group.entries.filter(({label, english, korean}) =>
+      [label, english, korean].some(value => value && normalize(value).includes(needle))),
+  }));
+  const count = groups.reduce((total, group) => total + group.entries.length, 0);
+  return <section id="glossary" className="paper glossary">
+    <h2>영어 약자·용어</h2>
+    <p>약자의 정식 영문 표기와 한국어 뜻을 확인하세요. 교재·공식 기관 자료와 Oxford Learner’s Dictionaries 표제어를 참고해, 이 장에서 쓰인 의미를 풀었습니다.</p>
+    <div className="glossary-search">
+      <label htmlFor="glossary-query">이 장의 용어 검색</label>
+      <input id="glossary-query" type="search" value={query} onChange={event => setQuery(event.target.value)}
+        placeholder="약자, 영어, 한국어로 검색" />
+      <small role="status">{count ? `${count}개 항목` : '일치하는 용어가 없습니다.'}</small>
+    </div>
+    {groups.filter(group => group.entries.length).map(({title, entries}) => <div className="glossary-group" key={title}>
+      <h3>{title}</h3>
+      <dl>{entries.map(({label, english, korean, meaning, sources}) => <div className="glossary-card" key={english}>
+        <dt>
+          {label && <strong className="glossary-code" lang="en">{label}</strong>}
+          <span className="glossary-korean">{korean}</span>
+          <span className="glossary-english" lang="en">{english}</span>
+        </dt>
+        <dd>{meaning}
+          {sources.length > 0 && <div className="glossary-sources">
+            {sources.map(([name, url]) => <a key={url} href={url} target="_blank" rel="noreferrer"
+              aria-label={`${label || english} 출처, ${name} (새 탭)`}>{name} <span aria-hidden="true">↗</span></a>)}
+          </div>}
+        </dd>
+      </div>)}</dl>
+    </div>)}
+  </section>;
+}
+
+export default function Notebook({ chapter, figures, glossary, previous, next }) {
+  const tocSections = [...chapter.sections.slice(0, 3), {id:'glossary', topics:[]}, ...chapter.sections.slice(3)];
   useEffect(() => {
     revealMediaTarget();
     window.addEventListener('hashchange', revealMediaTarget);
@@ -152,11 +195,14 @@ export default function Notebook({ chapter, figures, previous, next }) {
           <small>{label}</small><strong>{tocLabels[id]}</strong><span aria-hidden="true">→</span>
         </a>)}
       </nav>
+      <a className="glossary-quick-link" href="#glossary">영어 약자·용어 찾기 ↓</a>
     </header>
     <div className="reader">
-      <ChapterContents key={chapter.id} sections={chapter.sections} />
+      <ChapterContents key={chapter.id} sections={tocSections} />
       <article className="reading">
-      {chapter.sections.map(section => <section key={section.id} id={section.id} className="paper">
+      {tocSections.map(section => section.id === 'glossary'
+        ? <Glossary key={`glossary-${chapter.id}`} glossary={glossary} />
+        : <section key={section.id} id={section.id} className="paper">
         <h2>{section.title}</h2>
         {section.id === 'appendix' && <ChapterMedia chapter={chapter} figures={figures} />}
         {section.blocks.map((block, index) => block.field

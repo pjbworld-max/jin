@@ -131,6 +131,23 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 .study-table-index li>a{display:block;padding:5px 7px;border-radius:5px}
 .study-table-index li>a:hover{background:#eaf7f4}
 .study-table-index small{display:block;color:var(--muted)}
+.glossary-quick-link{display:inline-block;margin-top:12px;padding:7px 11px;border:1px solid #b7e6e1;border-radius:7px;color:#fff;background:#ffffff16;font-weight:650;text-decoration:none}
+.glossary-quick-link:hover{background:#ffffff2b;text-decoration:underline}
+.glossary>p{color:var(--muted);line-height:1.65}
+.glossary-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;max-width:38rem;margin:14px 0 18px}
+.glossary-search label{grid-column:1/-1;font-weight:700}
+.glossary-search input{width:100%;min-width:0;min-height:44px}
+.glossary-search small{color:var(--muted)}
+.glossary-group{margin-top:18px}
+.glossary-group h3{font-size:1rem;margin-bottom:9px}
+.glossary-group dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:9px;margin:0}
+.glossary-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:9px;background:#f4f9fc}
+.glossary-card dt{line-height:1.45}
+.glossary-code{display:inline-block;margin-inline-end:7px;padding:2px 6px;border-radius:4px;background:#dbeee9;color:#164b42;font-size:.84rem}
+.glossary-korean{font-weight:750}
+.glossary-english{display:block;margin-top:4px;color:#225970;overflow-wrap:anywhere}
+.glossary-card dd{margin:6px 0 0;font-size:.9rem;line-height:1.55}
+.glossary-sources{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:7px;font-size:.82rem}
 .visual-matrix caption{padding:8px;background:#e6f0fb;text-align:start;font-weight:700}
 .notebook-table .visual-matrix td.low{background:#def1e6;color:#174735}
 .notebook-table .visual-matrix td.medium{background:#fff1ca;color:#594206}

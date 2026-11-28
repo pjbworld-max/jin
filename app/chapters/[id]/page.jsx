@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { notFound } from 'next/navigation';
 import catalog from '../../../content/catalog.json';
 import { chapterVisuals } from '../../../content/chapter-visuals.mjs';
+import { glossaryForChapter } from '../../../content/chapter-glossary.mjs';
 import { prepareNotebook } from '../../../lib/notebook-media.mjs';
 import Notebook from '../../notebook';
 
@@ -23,5 +24,6 @@ export default async function ChapterPage({ params }) {
   const figures = chapterVisuals[item.id];
   chapter.sections = prepareNotebook(chapter.sections, figures);
   const index = catalog.indexOf(item);
-  return <Notebook chapter={chapter} figures={figures} previous={catalog[index - 1]} next={catalog[index + 1]} />;
+  return <Notebook chapter={chapter} figures={figures} glossary={glossaryForChapter(item.id)}
+    previous={catalog[index - 1]} next={catalog[index + 1]} />;
 }

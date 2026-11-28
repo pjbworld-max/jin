@@ -7,6 +7,7 @@ import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../lib/improvement.mjs';
 import {chapterVisuals} from '../content/chapter-visuals.mjs';
+import {glossaryForChapter} from '../content/chapter-glossary.mjs';
 import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
@@ -16,6 +17,17 @@ let fields = 0;
 for (const {id, title, research} of catalog) {
   assert.ok(title && research);
   const page = content(`chapter-${id}.json`);
+  const glossary = glossaryForChapter(id);
+  assert.ok(glossary.abbreviations.length && glossary.terms.length);
+  const glossaryEntries = [...glossary.abbreviations, ...glossary.terms];
+  assert.equal(new Set(glossaryEntries.map(entry => entry.english)).size, glossaryEntries.length);
+  for (const {english, korean, meaning, sources} of glossaryEntries) {
+    assert.ok(english && korean && meaning);
+    for (const [label, url] of sources) {
+      assert.ok(label);
+      assert.equal(new URL(url).protocol, 'https:');
+    }
+  }
   assert.equal(page.title, title);
   const figures = chapterVisuals[id];
   assert.ok(figures.length > 0);
@@ -45,6 +57,9 @@ for (const {id, title, research} of catalog) {
   }
 }
 assert.ok(fields >= 139);
+assert.equal(glossaryForChapter(6).abbreviations.find(({label}) => label === 'DOE').english, 'U.S. Department of Energy');
+assert.equal(glossaryForChapter(11).abbreviations.find(({label}) => label === 'DOE').english, 'Design of Experiments');
+assert.equal(glossaryForChapter(12).abbreviations.find(({label}) => label === 'JHA').korean, '직무재해분석');
 assert.throws(() => validate({schema:'legacy',entries:{}}));
 const diagnosis = blankAssessment();
 assert.equal(assess(diagnosis).size, 18);
