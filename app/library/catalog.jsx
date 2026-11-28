@@ -33,7 +33,7 @@ export default function LibraryCatalog({ chapters }) {
     {groups.map(group => {
       const items = matches.filter(ch => ch.id >= group.first && ch.id <= group.last);
       if (!items.length) return null;
-      return <section className="library-group" key={group.first} aria-labelledby={`library-group-${group.first}`}>
+      return <section className="library-group" data-group={group.first} key={group.first} aria-labelledby={`library-group-${group.first}`}>
         <div className="library-group-title"><h2 id={`library-group-${group.first}`}>{group.title}</h2><span>{group.first}–{group.last}장</span></div>
         <ul className="library-chapters">
           {items.map(ch => <li key={ch.id}><Link href={`/chapters/${ch.id}/`}>

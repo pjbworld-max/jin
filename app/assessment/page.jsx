@@ -9,6 +9,8 @@ import { followUps } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, options, reportText } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
 
+const responseStates = {'0':'unimplemented', '1':'partial', '2':'checked', unknown:'deferred'};
+
 export default function Assessment() {
   const router = useRouter();
   const [record, setRecord] = useState(blankAssessment);
@@ -177,15 +179,18 @@ export default function Assessment() {
         const checks = record.evidenceChecks[id] || [];
         const memo = record.evidence[id] || '';
         const hasEvidence = checks.length > 0 || Boolean(memo.trim());
-        const state = selected === 'unknown' ? 'deferred' : selected === '2' && !hasEvidence ? 'waiting' : selected ? 'checked' : 'empty';
+        const state = selected === '2' && !hasEvidence ? 'waiting' : responseStates[selected] || 'empty';
         return <li key={id} id={`question-${id}`} tabIndex={-1} data-state={state}>
           <fieldset className="assessment-fieldset" disabled={!ready}>
             <legend>{question}</legend>
             <div className="assessment-choices assessment-ratings">
-              {options.slice(1).map(([value,,label]) => <button type="button" key={value} aria-pressed={selected === value}
+              {options.slice(1).map(([value,,label]) => <button type="button" key={value} data-answer={value} aria-pressed={selected === value}
                 onClick={() => update({...record,answers:{...record.answers,[id]:selected === value ? '' : value}})}>{label}</button>)}
             </div>
           </fieldset>
+          {state === 'waiting' && <p className="assessment-response-state">근거 입력 대기</p>}
+          {state === 'checked' && <p className="assessment-response-state">근거 기록됨</p>}
+          {state === 'deferred' && <p className="assessment-response-state">미평가 · 확인할 자료 없음</p>}
           <details className="assessment-guide">
             <summary>판단 기준과 근거 예시</summary>
             <p>{check}</p>
