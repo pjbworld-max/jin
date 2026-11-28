@@ -102,7 +102,9 @@ export default function Improvement() {
         })}
       </ul>
     </section>}
-    {plan.baseline && <section className="paper"><h2>개선 체크리스트</h2>
+    <section className="paper" id="improvement-checklist"><h2>개선 체크리스트</h2>
+      {ready && !plan.baseline && <p>자가진단 결과를 기준 점수로 저장하면 점검 범위에 맞는 체크리스트가 표시됩니다. <a href="#diagnosis-comparison">기준 점수 확인하기</a></p>}
+      {plan.baseline && <>
       <p>조치 완료 {result.done}/{result.rows.length}개 · 후속 확인 기록 {Object.values(plan.checklist).filter(item => item.done && item.effect?.trim()).length}개</p>
       <div className="improvement-list">{result.rows.map(row => {
         const item = plan.checklist[row.id] ?? {evidence:'',done:false,effect:''};
@@ -125,7 +127,8 @@ export default function Improvement() {
           </label>}
         </article>;
       })}</div>
-    </section>}
+      </>}
+    </section>
     <p><Link href="/workspace/">개선과제를 자세히 작성하기</Link> · <Link href="/dashboard/">내 기록 보기</Link></p>
   </main>;
 }

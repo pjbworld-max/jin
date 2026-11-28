@@ -8,6 +8,7 @@ import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../lib/improvement.mjs';
 import {chapterVisuals} from '../content/chapter-visuals.mjs';
 import {glossaryForChapter} from '../content/chapter-glossary.mjs';
+import {filterSafetyNews, newsTopics, officialNewsSources, safetyNews} from '../content/safety-news.mjs';
 import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
@@ -60,6 +61,17 @@ assert.ok(fields >= 139);
 assert.equal(glossaryForChapter(6).abbreviations.find(({label}) => label === 'DOE').english, 'U.S. Department of Energy');
 assert.equal(glossaryForChapter(11).abbreviations.find(({label}) => label === 'DOE').english, 'Design of Experiments');
 assert.equal(glossaryForChapter(12).abbreviations.find(({label}) => label === 'JHA').korean, '직무재해분석');
+assert.equal(new Set(safetyNews.map(item => item.id)).size, safetyNews.length);
+for (const item of safetyNews) {
+  assert.ok(newsTopics[item.topic] && catalog.some(chapter => chapter.id === item.chapter));
+  assert.ok(item.templates.length && item.templates.every(template => assessmentTemplates.some(({id}) => id === template)));
+  assert.ok(item.facts && item.question && item.evidence && item.published);
+  assert.ok(!item.occurred || item.occurred <= item.published);
+}
+for (const {href} of [...safetyNews, ...officialNewsSources]) assert.equal(new URL(href).protocol, 'https:');
+assert.equal(filterSafetyNews()[0].id, 'winter-construction-2026');
+assert.deepEqual(filterSafetyNews({topic:'fire', template:'drill', query:'연쇄 추돌'}).map(({id}) => id), ['ready-korea-tunnel-2026']);
+assert.equal(filterSafetyNews({topic:'disaster', template:'maintenance'}).length, 0);
 assert.throws(() => validate({schema:'legacy',entries:{}}));
 const diagnosis = blankAssessment();
 assert.equal(assess(diagnosis).size, 18);
