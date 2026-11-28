@@ -8,9 +8,10 @@ const steps = [
 ];
 
 export default function QDesign() {
-  return <main className="shell"><header className="hero"><p>연구 설계 워크북</p>
-    <h1>JHA 기반 안전교육 요구와 Q방법론</h1>
-    <p>같은 수행 격차를 보고도 어떤 조치를 우선해야 한다고 판단하는지 탐색합니다.</p></header>
+  return <main className="shell"><header className="hero"><p>연구 설계 예시</p>
+    <h1>직무재해분석(JHA)을 활용한 안전교육 연구</h1>
+    <p>같은 수행 격차를 보고도 어떤 조치를 우선해야 한다고 보는지 Q방법론으로 탐색하는 예시입니다.</p></header>
+    <p><Link href="/research/">← 안전 연구 자료실로 돌아가기</Link></p>
     <section className="paper"><h2>교재와 연구의 연결</h2><ol>{steps.map(([n,title,description]) =>
       <li key={n}><Link href={`/chapters/${n}/`}>{n}장 {title}</Link><p>{description}</p></li>)}</ol></section>
     <section className="paper"><h2>연구 질문과 면담</h2>
