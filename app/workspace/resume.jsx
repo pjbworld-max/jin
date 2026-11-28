@@ -33,8 +33,14 @@ export default function Resume() {
           {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : diagnosis?.rows.some(row => row.answered) ? '안전진단 이어하기' : '내 일터 진단하기'}
         </Link><Link className="compass-secondary" href="/improvement/">개선 체크리스트</Link></div>
         <div className="compass-marks">
-          <Image src={universityMark} alt="동아대학교" sizes="38px" />
-          <Image src={programMark} alt="동아대학교 재난·응급관리 DADEM" sizes="38px" />
+          <div className="compass-mark">
+            <Image src={universityMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
+            <span>동아대학교</span>
+          </div>
+          <div className="compass-mark">
+            <Image src={programMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
+            <span>재난·응급관리 <small>DADEM</small></span>
+          </div>
         </div>
       </div>
       <div className="compass-visual">
