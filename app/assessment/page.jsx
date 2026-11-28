@@ -7,7 +7,7 @@ import FollowUp from './follow-up';
 import ScoreStatus from './score-status';
 import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
-import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, reportText, restartAssessment } from '../../lib/assessment.mjs';
+import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, hasAssessmentInput, reportText, restartAssessment } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
 
 const responseStates = {'0':'unimplemented', '1':'partial', '2':'checked', unknown:'deferred'};
@@ -49,15 +49,16 @@ export default function Assessment() {
   useEffect(() => {
     if (!ready) return;
     const hash = window.location.hash;
+    const saved = decodeAssessment(readRecords().entries[assessmentKey]);
     if (hash === '#restart') {
-      setRestart(true);
+      if (hasAssessmentInput(saved)) setRestart(true);
+      else open(saved.scope.trim() ? 'questions' : 'scope');
       return;
     }
     if (hash === '#assessment-results') {
       setView('result');
       return;
     }
-    const saved = decodeAssessment(readRecords().entries[assessmentKey]);
     const answerIds = assess(saved).rows.flatMap(row => row.items.map((_,i) => `${row.id}-${i}`));
     if (hash === '#resume' && saved.scope.trim()) {
       const index = answerIds.findIndex(id => !saved.answers[id]);
@@ -184,6 +185,9 @@ export default function Assessment() {
           <li key={id} aria-current={view === id ? 'step' : undefined}>{i + 1}. {label}</li>)}
       </ol>
     </header>
+    {!restart && ready && hasAssessmentInput(record) && <div className="diagnosis-card">
+      <button type="button" className="diagnosis-secondary" onClick={() => setRestart(true)}>현재 진단 다시 시작</button>
+    </div>}
     {ready && restart && <section className="paper diagnosis-card" aria-labelledby="restart-title">
       <h2 id="restart-title" tabIndex={-1}>현재 진단을 다시 시작할까요?</h2>
       {record.scope.trim() && <p>점검 범위 · <strong>{record.scope}</strong></p>}
@@ -320,8 +324,5 @@ export default function Assessment() {
       </details>
       <p className="assessment-hint">5장 안전관리시스템 개념을 바탕으로 한 자체 점검입니다.</p>
     </section>}
-    {!restart && ready && answered > 0 && <div className="diagnosis-card">
-      <button type="button" className="diagnosis-secondary" onClick={() => setRestart(true)}>현재 진단 다시 시작</button>
-    </div>}
   </main>;
 }
