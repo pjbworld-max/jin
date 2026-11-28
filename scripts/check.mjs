@@ -6,6 +6,8 @@ import {caseKey, caseProgress, caseReport, caseSteps, diagnosisContext, listCase
 import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../lib/improvement.mjs';
+import {chapterVisuals} from '../content/chapter-visuals.mjs';
+import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
 const catalog = content('catalog.json');
@@ -15,6 +17,21 @@ for (const {id, title, research} of catalog) {
   assert.ok(title && research);
   const page = content(`chapter-${id}.json`);
   assert.equal(page.title, title);
+  const figures = chapterVisuals[id];
+  assert.ok(figures.length > 0);
+  const mediaSections = prepareNotebook(page.sections, figures);
+  const mediaHtml = mediaSections.flatMap(section => section.blocks.map(block => block.html ?? '')).join('\n');
+  const figureTargets = new Set(figures.filter(item => item.ref).map(item => figureId(item.ref)));
+  const tableTargets = mediaSections.flatMap(section => section.tables.map(table => table.id));
+  assert.equal(new Set(tableTargets).size, tableTargets.length);
+  assert.equal(tableTargets.length, (mediaHtml.match(/<table\b/g) ?? []).length);
+  for (const target of tableTargets) assert.ok(mediaHtml.includes(`id="${target}"`));
+  for (const match of mediaHtml.matchAll(/href="#(study-(?:figure|table)-[^"]+)"/g)) {
+    assert.ok(figureTargets.has(match[1]) || tableTargets.includes(match[1]), `Missing chapter ${id} target ${match[1]}`);
+  }
+  assert.doesNotMatch(mediaHtml, /<summary>[^<]*(?:원본|원문|이미지)[^<]*<\/summary>\s*<\/details>/);
+  if (id === 1) assert.match(mediaHtml, /href="#study-figure-1-9"/);
+  if (id === 16) assert.match(mediaHtml, /href="#study-figure-16-3-16-5"/);
   assert.deepEqual(page.sections.map(s => s.id), ['summary','question','observation','lab','appendix','connections','research']);
   for (const section of page.sections) {
     assert.ok(section.blocks.length);
