@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import {useEffect, useState} from 'react';
+import universityMark from '../assets/donga-university.png';
+import programMark from '../assets/donga-dadem.png';
 import {assess, assessmentKey, decodeAssessment} from '../../lib/assessment.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../../lib/improvement.mjs';
@@ -29,6 +32,10 @@ export default function Resume() {
         <div className="actions"><Link className="compass-primary" href="/assessment/">
           {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : diagnosis?.rows.some(row => row.answered) ? '안전진단 이어하기' : '내 일터 진단하기'}
         </Link><Link className="compass-secondary" href="/improvement/">개선 체크리스트</Link></div>
+        <div className="compass-marks">
+          <Image src={universityMark} alt="동아대학교" sizes="38px" />
+          <Image src={programMark} alt="동아대학교 재난·응급관리 DADEM" sizes="38px" />
+        </div>
       </div>
       <div className="compass-visual">
         <div className="compass-orbit" aria-hidden="true"><i/><i/><i/></div>
