@@ -54,6 +54,8 @@ export default function Improvement() {
   const [current, setCurrent] = useState(blankAssessment);
   const result = summarizeImprovement(plan);
   const currentResult = assess(current);
+  const baselineTemplate = plan.baseline ? assessmentTemplateLabel(plan.baseline) : '';
+  const showBaselineTemplate = plan.baseline && baselineTemplate !== plan.baseline.scope.trim();
   const sameScope = !plan.baseline || (plan.baseline.scope.trim() === current.scope.trim() && plan.baseline.template === current.template);
   const canCapture = ready && current.scope.trim() && currentResult.total !== null && sameScope;
 
@@ -96,38 +98,51 @@ export default function Improvement() {
     <header className="hero compass-header"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
       <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></header>
     <section className="paper" id="diagnosis-comparison"><h2>내 진단 점수의 변화</h2>
-      <div className="score-strip">
+      <div className="comparison-current">
         <div className="current-level-card"><span>현재 수준 점수</span>
           <strong>{currentResult.total !== null ? `${currentResult.total}/100` : current.scope.trim() ? '평가 중' : '진단 전'}</strong>
           <ScoreLevelBadge score={currentResult.total} />
           {current.scope.trim() && <small>{current.scope}</small>}
         </div>
-        <div><span>목표 점수</span><strong>{plan.target ?? '설정 전'}</strong></div>
-        <div><span>재진단 점수</span><strong>{result.recent ?? '등록 전'}</strong><ScoreLevelBadge score={result.recent} /></div>
-        <div><span>기준 대비</span><strong>{result.change === null ? '비교 대기' : (result.change > 0 ? '+' : '') + result.change + '점'}</strong></div>
+        <div className="comparison-next">
+          {ready && <p>{!current.scope.trim() ? '자가진단에서 점검 범위를 선택하세요.' :
+            !sameScope ? <>재진단을 비교하려면 자가진단에서 <strong>{plan.baseline.scope}</strong> 범위를 선택하세요.
+              {showBaselineTemplate && <> 문항 양식은 <strong>{baselineTemplate}</strong>입니다.</>}</> :
+            currentResult.total === null ? '모든 문항을 평가하면 점수를 비교 기록에 저장할 수 있습니다.' :
+            plan.baseline ? '조치 후 다시 평가한 점수를 비교 기록에 저장하세요.' : '현재 점수를 첫 진단으로 저장하면 개선 목표를 세울 수 있습니다.'}</p>}
+          <div className="actions"><Link className="cta" href={current.scope.trim() && sameScope ? '/assessment/#resume' : '/assessment/'}>
+            {!current.scope.trim() ? '점검 범위 선택하기' : !sameScope ? '자가진단에서 범위 선택' : '자가진단 열기'}</Link>
+            {canCapture && <button className="diagnosis-primary" onClick={capture}>{plan.baseline ? '재진단 점수로 저장' : '기준 점수로 저장'}</button>}</div>
+        </div>
       </div>
-      {plan.baseline && !sameScope && <p className="comparison-scope-note">목표와 재진단 기록의 점검 범위는 <strong>{plan.baseline.scope}</strong>입니다.</p>}
       {ready && currentResult.total === null && current.scope.trim() && <ScoreStatus result={currentResult} />}
       {currentResult.total !== null && <details className="current-level-details"><summary>개선 단계별 점수 기준</summary><ScoreLevelScale score={currentResult.total} /></details>}
-      {plan.baseline && <details className="current-level-details"><summary>저장된 첫 진단과 비교 범위</summary>
-        <p><strong>첫 진단 점수 {result.baseline}/100</strong> <ScoreLevelBadge score={result.baseline} /> · {plan.baseline.scope} · {assessmentTemplateLabel(plan.baseline)}</p>
+      {plan.baseline && <section className="comparison-plan" aria-labelledby="comparison-plan-title">
+        <h3 id="comparison-plan-title">저장된 개선 목표</h3>
+        <p className="comparison-scope-note">점검 범위 <strong>{plan.baseline.scope}</strong>{showBaselineTemplate && <> · 문항 양식 {baselineTemplate}</>}</p>
+        <div className="score-strip comparison-plan-scores">
+          <div><span>목표 점수</span><strong>{plan.target}점</strong></div>
+          <div><span>재진단 점수</span><strong>{result.recent ?? '등록 전'}</strong><ScoreLevelBadge score={result.recent} /></div>
+          <div><span>첫 진단 대비</span><strong>{result.change === null ? '비교 대기' : (result.change > 0 ? '+' : '') + result.change + '점'}</strong></div>
+        </div>
+        <details className="current-level-details"><summary>첫 진단 기록 보기</summary>
+        <p><strong>첫 진단 점수 {result.baseline}/100</strong> <ScoreLevelBadge score={result.baseline} /></p>
         <p>첫 진단일 {plan.baseline.date || '미입력'}{plan.recent && ` · 저장한 재진단일 ${plan.recent.date || '미입력'}`}</p>
-      </details>}
+        </details>
       {result.achieved !== null && <p><strong>{result.achieved ? '자가진단 목표 도달' : '목표까지 ' + (plan.target - result.recent) + '점'}</strong> · 마지막으로 저장한 재진단 기준</p>}
-      {ready && <p>{!current.scope.trim() ? '자가진단에서 점검 범위를 선택하세요.' :
-        !sameScope ? '비교하려면 자가진단에서 기준 점수와 같은 범위와 문항 양식을 여세요.' :
-        currentResult.total === null ? '모든 문항을 평가하면 기준 또는 재진단 점수로 등록할 수 있습니다.' :
-        plan.baseline ? '조치 후 갱신한 진단을 재진단 점수로 저장하세요.' : '지금 표시된 종합 점수를 기준으로 저장할 수 있습니다.'}</p>}
-      <div className="actions"><Link className="cta" href={current.scope.trim() && sameScope ? '/assessment/#resume' : '/assessment/'}>
-        {!current.scope.trim() ? '점검 범위 선택하기' : !sameScope ? '점검 범위 바꾸기' : '자가진단 열기'}</Link>
-        {canCapture && <button className="diagnosis-primary" onClick={capture}>{plan.baseline ? '재진단 점수로 저장' : '기준 점수로 저장'}</button>}</div>
-      {plan.baseline && <form className="target-form" onSubmit={e => {
+      <form className="target-form" onSubmit={e => {
         e.preventDefault();
         update({...plan,target:Number(target)}, '목표 점수를 저장했습니다.');
       }}>
-        <label className="note">목표 점수<input type="number" required min={result.baseline} max={100} step={1} value={target} onChange={e => setTarget(e.target.value)} /></label>
-        <button>목표 저장</button>
-      </form>}
+        <label htmlFor="improvement-target">목표 점수 수정</label>
+        <div className="target-form-controls">
+          <input id="improvement-target" type="number" required min={result.baseline} max={100} step={1} value={target}
+            aria-describedby="improvement-target-range" onChange={e => setTarget(e.target.value)} />
+          <button type="submit">목표 저장</button>
+        </div>
+        <small id="improvement-target-range">설정 범위 {result.baseline}~100점</small>
+      </form>
+      </section>}
       <p role="status">{notice}</p>
     </section>
     {trackedCases.length > 0 && <section className="paper"><h2>현장 조치와 효과 확인</h2>
