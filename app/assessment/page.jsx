@@ -54,20 +54,32 @@ export default function Assessment() {
         <label className="note">기준일<input disabled={!ready} type="date" value={record.date} onChange={e => update({...record,date:e.target.value})}/></label>
       </div>
       <p>5장 안전관리시스템 개념 기반의 자체 점검입니다. 공식 안전관리등급이나 현장 안전 판정을 대신하지 않습니다.</p>
-      <p>점수는 미실행 0점, 일부 실행 1점, 근거 확인 2점입니다. 확인할 자료가 없거나 2점에 근거가 빠진 항목은 미평가로 남습니다.</p>
+      <ul className="assessment-scale">
+        <li><strong>0점 · 미실행</strong> — 점검 범위에서 실행하지 않았음을 확인했습니다.</li>
+        <li><strong>1점 · 일부 실행 또는 근거 불충분</strong> — 일부 실행을 확인했거나, 실행 정황은 있으나 충분히 확인하기 어렵습니다.</li>
+        <li><strong>2점 · 실행 및 근거 확인</strong> — 실행 사실을 기록이나 직접 관찰로 확인했습니다. 확인 근거를 입력하면 점수에 반영됩니다.</li>
+        <li><strong>미평가 · 확인할 자료 없음</strong> — 자료나 관찰이 부족해 실행 여부를 판단하기 어렵습니다.</li>
+      </ul>
+      <p>문항별 예시를 참고해 실제로 확인한 자료명이나 관찰 내용, 확인 시점을 적으세요.</p>
       <p role="status">{status}</p>
     </section>
     {domains.map(domain => <section className="paper" key={domain.id}>
       <h2>{domain.name}</h2>
-      <ol className="assessment-questions">{domain.items.map((item,i) => {
+      <ol className="assessment-questions">{domain.items.map(({question, check, example},i) => {
         const id = `${domain.id}-${i}`;
         const selected = record.answers[id] || '';
-        return <li key={id}><label className="note">{item}
-          <select disabled={!ready} value={selected} onChange={e => update({...record,answers:{...record.answers,[id]:e.target.value}})}>
+        return <li key={id}>
+          <label className="note" htmlFor={id}>{question}</label>
+          <details className="assessment-guide">
+            <summary>판단 기준과 근거 예시</summary>
+            <p>{check}</p>
+            <p><strong>가상 예시</strong> · {example}</p>
+          </details>
+          <select id={id} disabled={!ready} value={selected} onChange={e => update({...record,answers:{...record.answers,[id]:e.target.value}})}>
             {options.map(([value,label]) => <option value={value} key={value}>{label}</option>)}
-          </select></label>
+          </select>
           {selected && <label className="note">{i+1}번 확인 근거 {selected === '2' ? '(점수 산출에 필요)' : '(선택)'}
-            <input disabled={!ready} maxLength={300} value={record.evidence[id] || ''} placeholder="예: 5월 개선과제 검토 기록"
+            <input disabled={!ready} maxLength={300} value={record.evidence[id] || ''}
               onChange={e => update({...record,evidence:{...record.evidence,[id]:e.target.value}})}/>
           </label>}
         </li>;

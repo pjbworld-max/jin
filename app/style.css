@@ -28,8 +28,12 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .note{display:block;font-weight:650;margin:12px 0}.note textarea,.note input{display:block;background:#fff;border:1px solid #88a79a;border-radius:8px;padding:9px;width:100%;margin-top:3px;color:var(--ink);font-weight:400}.note small{color:var(--green)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button:disabled{opacity:.5;cursor:default}
 .assessment-meta{display:grid;grid-template-columns:2fr 1fr;gap:0 16px}.assessment-meta>*{min-width:0}
-.assessment-questions{padding-left:25px}.assessment-questions li{padding:4px 0;border-bottom:1px solid var(--line)}
+.assessment-scale{padding-left:22px}.assessment-scale li+li{margin-top:4px}
+.assessment-questions{padding-left:25px}.assessment-questions li{padding:5px 0 14px;border-bottom:1px solid var(--line)}
+.assessment-guide{background:#f6fbf7;font-size:.92rem;color:var(--muted)}
+.assessment-guide summary{color:var(--green)}.assessment-guide p{margin:8px 0 0}
 .assessment-questions select{display:block;width:100%;margin-top:7px;border:1px solid #88a79a;border-radius:8px;padding:9px;color:var(--ink);background:#fff;font:inherit}
+.assessment-questions select:focus-visible{outline:3px solid #be8835;outline-offset:3px}
 .assessment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:20px}
 .assessment-card{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#f6fbf7}.assessment-card h3{margin:4px 0}
 .assessment-card meter{width:60%;margin-right:5px}.follow-link{margin-left:8px}
