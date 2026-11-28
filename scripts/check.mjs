@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {feedbackConfig, hasFeedbackSession, makeFeedbackSession, readFeedbackForm, sessionSeconds, validPassword} from '../lib/feedback-server.mjs';
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
 import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentScoreLevel, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, restartAssessment, scopeOptions} from '../lib/assessment.mjs';
@@ -13,6 +14,26 @@ import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
 const catalog = content('catalog.json');
+const feedbackTestEnv = {
+  UPSTASH_REDIS_REST_URL:'https://test.invalid',
+  UPSTASH_REDIS_REST_TOKEN:'test-token',
+  FEEDBACK_ADMIN_PASSWORD:'test-only-passphrase-123456789',
+};
+const feedbackTestConfig = feedbackConfig(feedbackTestEnv);
+assert.equal(feedbackConfig({}), null);
+assert.equal(feedbackConfig({...feedbackTestEnv,UPSTASH_REDIS_REST_URL:'http://test.invalid'}), null);
+assert.equal(validPassword(feedbackTestConfig, 'wrong'), false);
+const sessionStarted = Date.parse('2026-11-28T00:00:00Z');
+const feedbackTestSession = makeFeedbackSession(feedbackTestConfig, sessionStarted);
+assert.ok(hasFeedbackSession(feedbackTestConfig, feedbackTestSession, sessionStarted));
+assert.equal(hasFeedbackSession(feedbackTestConfig, feedbackTestSession + 'x', sessionStarted), false);
+assert.equal(hasFeedbackSession(feedbackTestConfig, feedbackTestSession, sessionStarted + sessionSeconds * 1000), false);
+const feedbackFields = new FormData();
+feedbackFields.set('category','오류 신고');
+feedbackFields.set('message','검수용으로 작성한 의견입니다.');
+assert.equal(readFeedbackForm(feedbackFields)?.category,'오류 신고');
+feedbackFields.set('category','invalid');
+assert.equal(readFeedbackForm(feedbackFields),null);
 assert.deepEqual(catalog.map(item => item.id), Array.from({length:16}, (_, i) => i + 1));
 let fields = 0;
 for (const {id, title, research} of catalog) {
