@@ -170,3 +170,13 @@ assert.match(facilityGuide.verify, /다음 교대/);
 assert.match(caseReport(oldFacilityCase, '점검 계획과 책임'), /실행 기록: 점검 구역과 인계 내용을 확인함/);
 assert.match(caseWorkGuide({...facilityCase,kind:'evidence'}).steps[1], /답|기록/);
 console.log('PASS: saved action steps, practical examples and legacy case notes');
+const partial = {...blankAssessment(), scope:'시설 정기점검', template:'facility',
+  answers:{'lead-0':'2','lead-1':'unknown','lead-2':'2','people-0':'0'},evidenceChecks:{'lead-0':['one']}};
+const partialResult = assess(partial);
+assert.equal(partialResult.scoredOnly, 50);
+assert.equal(partialResult.total, null);
+assert.equal(partialResult.pending.length, 16);
+assert.equal(partialResult.pending.find(item => item.id === 'lead-1').reason, '모르겠어요');
+assert.equal(partialResult.pending.find(item => item.id === 'lead-2').reason, '예 · 근거 미입력');
+assert.throws(() => captureDiagnosis(emptyImprovement(), partial));
+assert.equal(assess(blankAssessment()).scoredOnly, null);

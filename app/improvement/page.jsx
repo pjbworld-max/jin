@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
-import {assessmentKey, assessmentTemplateLabel, decodeAssessment} from '../../lib/assessment.mjs';
+import {assess, assessmentKey, assessmentTemplateLabel, blankAssessment, decodeAssessment} from '../../lib/assessment.mjs';
+import ScoreStatus from '../assessment/score-status';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, lessons, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords, saveRecord} from '../../lib/records.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
@@ -14,11 +15,16 @@ export default function Improvement() {
   const [notice, setNotice] = useState('');
   const [target, setTarget] = useState('');
   const [cases, setCases] = useState([]);
+  const [current, setCurrent] = useState(blankAssessment);
   const result = summarizeImprovement(plan);
+  const currentResult = assess(current);
+  const sameScope = !plan.baseline || (plan.baseline.scope.trim() === current.scope.trim() && plan.baseline.template === current.template);
+  const canCapture = ready && current.scope.trim() && currentResult.total !== null && sameScope;
 
   useEffect(() => {
     const {entries} = readRecords();
     const stored = decodeImprovement(entries[improvementKey]);
+    setCurrent(decodeAssessment(entries[assessmentKey]));
     setCases(listCases(entries).filter(record => record.focus && record.kind === 'action'));
     setPlan(stored);
     setTarget(stored.target ?? '');
@@ -53,19 +59,27 @@ export default function Improvement() {
   return <main className="shell">
     <header className="hero compass-header"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
       <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></header>
-    <section className="paper"><h2>내 진단 점수의 변화</h2>
+    <section className="paper" id="diagnosis-comparison"><h2>내 진단 점수의 변화</h2>
+      {ready && <><h3>지금 작성한 자가진단</h3>
+        {current.scope.trim() && <p>점검 범위 · {current.scope}</p>}
+        <ScoreStatus result={currentResult} />
+      </>}
       {plan.baseline && <p>점검 범위 <strong>{plan.baseline.scope}</strong> · 기준일 {plan.baseline.date || '미입력'}{plan.recent && ` · 재진단일 ${plan.recent.date || '미입력'}`}</p>}
       {plan.baseline && <p>문항 양식 · {assessmentTemplateLabel(plan.baseline)}</p>}
       <div className="score-strip">
-        <div><span>기준 점수</span><strong>{result.baseline ?? '—'}</strong></div>
-        <div><span>목표 점수</span><strong>{plan.target ?? '—'}</strong></div>
-        <div><span>재진단 점수</span><strong>{result.recent ?? '—'}</strong></div>
-        <div><span>기준 대비</span><strong>{result.change === null ? '—' : (result.change > 0 ? '+' : '') + result.change + '점'}</strong></div>
+        <div><span>기준 점수</span><strong>{result.baseline ?? '등록 전'}</strong></div>
+        <div><span>목표 점수</span><strong>{plan.target ?? '설정 전'}</strong></div>
+        <div><span>재진단 점수</span><strong>{result.recent ?? '등록 전'}</strong></div>
+        <div><span>기준 대비</span><strong>{result.change === null ? '비교 대기' : (result.change > 0 ? '+' : '') + result.change + '점'}</strong></div>
       </div>
       {result.achieved !== null && <p><strong>{result.achieved ? '자가진단 목표 도달' : '목표까지 ' + (plan.target - result.recent) + '점'}</strong> · 같은 범위의 자가진단 점수 비교입니다.</p>}
-      <p>{plan.baseline ? '조치 후 같은 점검 범위를 다시 진단하고 최신 결과를 등록하세요.' : '점검 범위와 18개 항목을 모두 평가하면 첫 점수를 기준으로 기록할 수 있습니다.'}</p>
-      <div className="actions"><Link className="cta" href="/assessment/">{plan.baseline ? '같은 범위 재진단하기' : '자가진단 시작'}</Link>
-        <button disabled={!ready} onClick={capture}>{plan.baseline ? '현재 진단을 재진단으로 등록' : '현재 진단을 기준으로 등록'}</button></div>
+      {ready && <p>{!current.scope.trim() ? '자가진단에서 점검 범위를 선택하세요.' :
+        !sameScope ? '비교하려면 자가진단에서 기준 점수와 같은 범위와 문항 양식을 여세요.' :
+        currentResult.total === null ? '모든 문항을 평가하면 기준 또는 재진단 점수로 등록할 수 있습니다.' :
+        plan.baseline ? '조치 후 갱신한 진단을 재진단 점수로 저장하세요.' : '지금 표시된 종합 점수를 기준으로 저장할 수 있습니다.'}</p>}
+      <div className="actions"><Link className="cta" href={current.scope.trim() && sameScope ? '/assessment/#resume' : '/assessment/'}>
+        {!current.scope.trim() ? '점검 범위 선택하기' : !sameScope ? '점검 범위 바꾸기' : '자가진단 열기'}</Link>
+        {canCapture && <button className="diagnosis-primary" onClick={capture}>{plan.baseline ? '재진단 점수로 저장' : '기준 점수로 저장'}</button>}</div>
       {plan.baseline && <form className="target-form" onSubmit={e => {
         e.preventDefault();
         update({...plan,target:Number(target)}, '목표 점수를 저장했습니다.');

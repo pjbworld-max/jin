@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FollowUp from './follow-up';
+import ScoreStatus from './score-status';
 import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, reportText } from '../../lib/assessment.mjs';
@@ -246,6 +247,8 @@ export default function Assessment() {
     </section>}
     {view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
       <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'} · {answered}/{result.size}문항 응답</p>
+      <ScoreStatus result={result} openQuestion={openQuestion} />
+      {result.total !== null && record.scope.trim() && <Link href="/improvement/#diagnosis-comparison">비교할 점수로 등록하기 →</Link>}
       <FollowUp items={followUpItems} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
         openQuestion={openQuestion} chooseScope={() => open('scope')} />
       {!followUpItems.length && result.total === null && <p>응답을 선택하면 보완할 항목과 확인할 근거가 여기에 나타납니다.</p>}
@@ -255,7 +258,6 @@ export default function Assessment() {
         <button className="diagnosis-secondary" onClick={() => open('scope')}>점검 범위 변경</button>
       </div>
       <details className="diagnosis-extra"><summary>점수와 문항별 응답 보기</summary>
-      <p>{result.total === null ? `종합 점수 산출 전 · ${result.assessed}/${result.size}문항 평가됨. 모름이나 근거가 빠진 응답은 평가에서 제외됩니다.` : `종합 점수 ${result.total}/100`}</p>
       <div className="assessment-grid">{result.rows.map(row => <article key={row.id} className="assessment-card">
         <h3>{row.name}</h3><p><strong>{row.status}</strong> · {row.assessed}/{row.items.length}항목 평가</p>
         {row.score !== null && <div className="assessment-score-line"><meter min="0" max="100" value={row.score} aria-label={row.name+' 점수'} /><strong>{row.score}/100</strong></div>}

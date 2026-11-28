@@ -323,3 +323,9 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .quick-case-guide dt,.quick-case-example strong{display:block;color:var(--blue);font-weight:750}
 .quick-case-guide dd{margin:0}
 .quick-case-example{font-size:.91rem}
+.score-readiness{margin:10px 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--blue-soft)}
+.score-readiness p{margin:3px 0}.score-readiness p strong{color:var(--blue)}
+.score-readiness details{background:var(--paper)}
+.score-pending{padding-inline-start:20px}.score-pending li+li{margin-top:8px}
+.score-pending li>span{display:block;font-size:.83rem;font-weight:750;color:var(--amber)}
+.score-pending button{text-align:start;padding-inline:0}
