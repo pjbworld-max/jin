@@ -22,16 +22,17 @@ export default function Resume() {
   }, []);
   const progress = summarizeImprovement(plan);
   const evaluated = diagnosis?.assessed ?? 0;
+  const started = diagnosis?.rows.some(row => row.answered);
   return <>
     <header className="compass-hero">
       <div className="compass-intro">
         <p className="compass-kicker">공공기관·사업체 근로자를 위한 자가점검</p>
         <h1>안전나침반</h1>
         <p className="compass-tagline">우리 일터의 안전, 어디부터 바꿀까요?</p>
-        <p>현재 수준을 확인하고, 내가 할 수 있는 개선부터 시작하세요.</p>
-        <div className="actions"><Link className="compass-primary" href="/assessment/">
-          {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : diagnosis?.rows.some(row => row.answered) ? '안전진단 이어하기' : '내 일터 진단하기'}
-        </Link><Link className="compass-secondary" href="/improvement/">개선 체크리스트</Link></div>
+        <p>점검 범위를 고르고 한 문항씩 답하면, 현장에서 해볼 일 한 가지를 제안합니다.</p>
+        <div className="actions"><Link className="compass-primary" href={started ? '/assessment/#resume' : '/assessment/'}>
+          {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : started ? '안전진단 이어하기' : '내 일터 진단하기'}
+        </Link>{latest && <Link className="compass-secondary" href={`/workspace/?case=${latest.id}`}>최근 개선과제 열기</Link>}</div>
         <div className="compass-marks">
           <div className="compass-mark">
             <Image src={universityMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
@@ -52,9 +53,9 @@ export default function Resume() {
       </div>
     </header>
     <section className="compass-path" aria-label="진단부터 개선까지">
-      <article><span className="path-step">1</span><h2>현재 수준 확인</h2><p>18개 항목에서 실행 여부와 확인 근거를 살핍니다.</p><Link href="/assessment/">진단 열기</Link></article>
-      <article><span className="path-step">2</span><h2>개선하고 기록</h2><p>{plan.baseline ? `개선 항목 ${progress.done}/6개 확인` : '보완할 영역의 조언을 보고, 한 가지 조치부터 기록합니다.'}</p><Link href={latest ? `/workspace/?case=${latest.id}` : '/improvement/'}>{latest ? '최근 개선과제 이어하기' : '목표와 체크리스트'}</Link></article>
-      <article><span className="path-step">3</span><h2>변화 확인</h2><p>{progress.recent !== null ? `기준 ${progress.baseline}점 → 재진단 ${progress.recent}점` : '같은 범위를 다시 진단해 기준 점수와 비교합니다.'}</p><Link href="/improvement/">점수 변화 보기</Link></article>
+      <article><span className="path-step">1</span><h2>점검하고 답하기</h2><p>업무에 맞는 문항을 한 번에 하나씩 봅니다.</p></article>
+      <article><span className="path-step">2</span><h2>할 일 하나 고르기</h2><p>답변에 따라 제안된 조치나 확인할 자료를 저장합니다.</p></article>
+      <article><span className="path-step">3</span><h2>달라진 점 확인</h2><p>{progress.recent !== null ? `기준 ${progress.baseline}점 → 재진단 ${progress.recent}점` : '조치를 실행한 뒤 현장에서 무엇이 달라졌는지 남깁니다.'}</p></article>
     </section>
     {latest && <p className="compass-latest">최근 개선과제 <strong>{latest.scope}</strong> · {caseProgress(latest).status}</p>}
   </>;

@@ -14,16 +14,19 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
   return <main className="shell">
     <header className="hero">
       <p>{isEvidence ? '근거 확인 과제' : '개선과제'} · {status}</p>
-      <h1>{item?.question || '후속 과제'}</h1>
+      <h1>{isEvidence ? '확인할 일' : '저장한 개선 조치'}</h1>
       <p>{record.scope} · {area}</p>
       <div className="actions"><button type="button" onClick={showCases}>과제 목록</button>
         <Link className="cta" href="/assessment/#assessment-results">진단 결과로 돌아가기</Link></div>
     </header>
-    {item && <section className="paper"><h2>진단에서 가져온 내용</h2>
+    {item && <details className="paper diagnosis-extra"><summary>진단에서 가져온 내용</summary>
+      <p>{item.question}</p>
       <p>{item.rating} · 기준일 {record.context.date || '미입력'}</p>
       {item.evidence && <p>확인 근거 · {item.evidence}</p>}
-    </section>}
-    <section className="paper"><h2>1. {isEvidence ? '확인할 일' : '실행할 조치'}</h2>
+    </details>}
+    <section className="paper diagnosis-card"><h2>{isEvidence ? '1. 자료나 현장 살피기' : '1. 현장에서 실행하기'}</h2>
+      <p className="quick-case-next">{values.action || '확인하거나 실행할 일을 적어 주세요.'}</p>
+      <details className="diagnosis-extra"><summary>내용 수정 · 담당자와 날짜 추가</summary>
       <label className="note">{isEvidence ? '확인 방법' : '해볼 조치'}
         <textarea rows={2} maxLength={1200} value={values.action || ''} onChange={e => update('action',e.target.value)} />
       </label>
@@ -31,10 +34,11 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
         <label className="note">담당 역할 <small>선택</small><input maxLength={100} value={values.owner || ''} onChange={e => update('owner',e.target.value)} /></label>
         <label className="note">확인 예정일 <small>선택</small><input type="date" value={values.due || ''} onChange={e => update('due',e.target.value)} /></label>
       </div>
+      </details>
       <label className="check-control"><input type="checkbox" checked={Boolean(actionDone && values.action?.trim())}
         disabled={!values.action?.trim()} onChange={e => update('actionDone', e.target.checked)} />{isEvidence ? '자료 또는 현장을 살펴봤습니다' : '조치를 실행했습니다'}</label>
     </section>
-    <section className="paper"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
+    {actionDone && values.action?.trim() && <section className="paper diagnosis-card"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
       <p>{isEvidence ? '확인한 자료와 함께 실행 여부를 판단할 수 있게 됐는지 남기세요.' : '현장에서 어떤 변화가 있었는지 기록하세요.'}</p>
       <label className="note">후속 확인 기록
         <textarea rows={2} maxLength={1200} placeholder="예) 최근 조치 기록 5건을 다시 확인함" value={values.verificationEvidence || ''}
@@ -51,7 +55,7 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
             onClick={() => update('outcome', values.outcome === value ? '' : value)}>{label}</button>)}
         </div>
       </fieldset>
-      {!complete && <p className="assessment-hint">실행 여부를 체크하고 후속 확인 기록을 남기면 검토 결과를 선택할 수 있습니다.</p>}
+      {!complete && <p className="assessment-hint">관찰한 내용을 한 줄로 남기면 검토 결과를 선택할 수 있습니다.</p>}
       {complete && isEvidence && <Link className="cta" href={`/assessment/#question-${record.focus}`}>진단 문항에서 응답 다시 검토</Link>}
       <details open={measure.before || measure.after ? true : undefined}>
         <summary>현장 수치 전후 비교 · 선택</summary>
@@ -70,10 +74,10 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
         {hasInvalidCounts && <p className="assessment-hint">지표 이름을 적고 전체 건수를 1 이상, 조건에 맞은 건수를 전체 건수 이하로 입력하세요.</p>}
         {(measure.before || measure.after) && <p className="quick-case-metric"><strong>{measure.label}</strong> · {measure.before || '미입력'} → {measure.after || '미입력'}</p>}
       </details>
-      <p role="status">{notice}</p>
       <details><summary>기록 텍스트 보기</summary>
         <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(record, area)} />
       </details>
-    </section>
+    </section>}
+    <p role="status">{notice}</p>
   </main>;
 }
