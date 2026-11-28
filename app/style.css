@@ -8,12 +8,16 @@
 a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inherit}
 :is(a,button,textarea,input,select,summary):focus-visible{outline:3px solid #2859bf;outline-offset:3px}
 :is(.hero,.assessment-hero,.compass-hero) :focus-visible{outline-color:var(--sun)}
-.bar{padding:16px max(18px,calc((100vw - 1320px)/2));display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:white;border-bottom:1px solid var(--line)}
-.bar nav{display:flex;gap:8px 14px;flex-wrap:wrap}.brand{font-weight:800;text-decoration:none;color:var(--blue)}
+.bar{padding:12px max(18px,calc((100vw - 1320px)/2));display:grid;grid-template-areas:"brand nav feedback";grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 18px;background:white;border-bottom:1px solid var(--line)}
+.bar nav{grid-area:nav;display:flex;justify-content:center;gap:8px 14px;flex-wrap:wrap}.brand{grid-area:brand;justify-self:start;font-weight:800;text-decoration:none;color:var(--blue)}
 .bar .brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#102b48}
 .brand img{border-radius:8px;display:block;flex:none}
-.site-footer{padding:12px 18px 22px;border-top:1px solid var(--line);text-align:center;background:#fff}
-.site-footer a{font-weight:650}
+.bar-feedback{grid-area:feedback;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid #96beb2;border-radius:8px;background:#e5f5ef;color:#12564c;font-size:.9rem;font-weight:750;text-decoration:none;white-space:nowrap}
+.bar-feedback:hover{background:#d2eee3;text-decoration:underline}
+@media(max-width:940px){
+  .bar{grid-template-areas:"brand feedback" "nav nav";grid-template-columns:minmax(0,1fr) auto}
+  .bar nav{justify-content:flex-start}
+}
 .feedback-page .paper{max-width:760px}
 .feedback-form fieldset{margin:0;padding:0;border:0}
 .feedback-form legend{font-weight:750;margin-bottom:6px}

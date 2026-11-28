@@ -19,5 +19,6 @@ export default function Layout({ children }) {
       <span>안전나침반</span>
     </Link>
     <nav aria-label="주 메뉴"><Link href="/assessment/">자가진단</Link><Link href="/improvement/">개선 체크리스트</Link><Link href="/workspace/">개선과제</Link><Link href="/library/">자료실</Link><Link href="/dashboard/">내 기록</Link><Link href="/research/">연구실</Link><Link href="/safety-news/">안전소식·사례</Link></nav>
-  </header>{children}<footer className="site-footer"><Link href="/feedback/">의견 보내기</Link></footer></body></html>;
+    <Link href="/feedback/" className="bar-feedback">의견 보내기</Link>
+  </header>{children}</body></html>;
 }
