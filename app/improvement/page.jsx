@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import {useEffect, useState} from 'react';
 import {assess, assessmentKey, assessmentTemplateLabel, blankAssessment, decodeAssessment} from '../../lib/assessment.mjs';
 import ScoreStatus from '../assessment/score-status';
@@ -103,8 +104,8 @@ export default function Improvement() {
 
   const trackedCases = plan.baseline ? cases.filter(record => record.scope === plan.baseline.scope.trim() && record.template === plan.baseline.template) : cases;
   return <main className="shell">
-    <header className="hero compass-header"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
-      <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></header>
+    <IllustratedHeader theme="checklist"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
+      <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></IllustratedHeader>
     <section className="paper" id="diagnosis-comparison"><h2>내 진단 점수의 변화</h2>
       <div className="comparison-current">
         <div className="current-level-card"><span>현재 수준 점수</span>

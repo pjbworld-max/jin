@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import { useEffect, useState } from 'react';
 import catalog from '../../content/catalog.json';
 import { empty, readRecords, validate, writeRecords } from '../../lib/records.mjs';
@@ -63,9 +64,9 @@ export default function Dashboard() {
   const newCount = incomingIds.filter(id => !Object.hasOwn(data.entries, id)).length;
   const newFruitClaims = incoming ? additionalFruitClaims(data.entries[rewardsKey], incoming.entries[rewardsKey]).length : 0;
   return <main className="shell my-records">
-    <header className="hero"><h1>내 기록</h1>
+    <IllustratedHeader theme="records"><h1>내 기록</h1>
       <p>작성하던 진단을 이어가거나, 저장한 개선과제와 학습 메모를 다시 열 수 있습니다.</p>
-    </header>
+    </IllustratedHeader>
     <p className="records-local">기록은 지금 사용하는 브라우저에 자동으로 저장됩니다. <a href="#transfer-records">다른 기기로 기록 옮기기</a></p>
     <RewardCard entries={data.entries} />
     <section className="paper"><h2>내 안전진단</h2>

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
 import { useEffect, useState } from 'react';
 import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
@@ -123,10 +124,10 @@ export default function Workspace() {
   }
 
   if (!active) return <main className="shell">
-    <header className="hero"><h1>개선과제 작업공간</h1>
+    <IllustratedHeader theme="work"><h1>개선과제 작업공간</h1>
       <p>진단에서 저장한 과제를 이어서 진행하거나, 현장에서 발견한 문제를 새 사례로 기록하세요.</p>
       {sourceLabel(launchSource) && <p>안전진단에서 선택한 영역 · {sourceLabel(launchSource)}</p>}
-    </header>
+    </IllustratedHeader>
     <section className="paper"><h2>어떤 문제를 개선할까요?</h2>
       <p>현장에서 겪은 문제와 비슷한 예시를 고르거나 제목을 직접 입력하세요.</p>
       <form onSubmit={create}>
@@ -164,9 +165,9 @@ export default function Workspace() {
   const current = caseSteps[step];
   const progress = caseProgress(active);
   return <main className="shell">
-    <header className="hero"><p>개선과제 · {progress.status}</p><h1>{active.scope}</h1>
+    <IllustratedHeader theme="work"><p>개선과제 · {progress.status}</p><h1>{active.scope}</h1>
       {sourceLabel(active.source, active) && <p>안전진단에서 선택한 영역 · {sourceLabel(active.source, active)}</p>}
-      <button onClick={showCases}>사례 목록</button></header>
+      <button onClick={showCases}>사례 목록</button></IllustratedHeader>
     {active.context && <details className="paper"><summary>사례를 시작할 때의 안전진단 근거</summary>
       <p>진단 기준일 {active.context.date || '미입력'}</p>
       <ul>{active.context.items.map(item => <li key={item.question}>

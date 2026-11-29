@@ -1,15 +1,16 @@
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import catalog from '../../content/catalog.json';
 
 export const metadata = { title: '안전 연구 자료실 · 안전나침반' };
 
 export default function Research() {
   return <main className="shell">
-    <header className="hero">
+    <IllustratedHeader theme="research">
       <p>연구실</p>
       <h1>안전 연구 자료실</h1>
       <p>관심 있는 안전 주제를 고르고, 현장 사례를 조사하거나 연구 질문을 만드는 데 활용하세요.</p>
-    </header>
+    </IllustratedHeader>
     <section aria-labelledby="research-topics-title">
       <h2 id="research-topics-title">장별 연구 주제</h2>
       <ul className="catalog">{catalog.map(ch =>
