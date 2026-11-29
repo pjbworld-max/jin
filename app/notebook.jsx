@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from './illustrated-header';
 import { useEffect, useState } from 'react';
 import { readRecords, saveRecord } from '../lib/records.mjs';
 import { figureId } from '../lib/notebook-media.mjs';
@@ -187,7 +188,7 @@ export default function Notebook({ chapter, figures, glossary, previous, next })
   }, [chapter.id]);
 
   return <main className="shell notebook">
-    <header className="hero notebook-hero">
+    <IllustratedHeader chapter={Number(chapter.id)}>
       <p><Link href="/library/">안전 학습 자료실</Link><span aria-hidden="true"> / </span>제{chapter.id}장</p>
       <h1>{chapter.title}</h1>
       <nav aria-label="학습 순서" className="notebook-stages">
@@ -196,7 +197,7 @@ export default function Notebook({ chapter, figures, glossary, previous, next })
         </a>)}
       </nav>
       <a className="glossary-quick-link" href="#glossary">영어 약자·용어 찾기 ↓</a>
-    </header>
+    </IllustratedHeader>
     <div className="reader">
       <ChapterContents key={chapter.id} sections={tocSections} />
       <article className="reading">
