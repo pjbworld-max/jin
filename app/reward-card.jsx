@@ -20,7 +20,7 @@ export default function RewardCard({ entries }) {
     <div className="fruit-card-heading">
       <div><h2 id="fruit-title">안전 열매</h2>
         <p>진단과 개선 활동을 마칠 때 쌓이는 활동 기록입니다.</p></div>
-      <strong className="fruit-count"><span className="fruit-symbol" aria-hidden="true">🍏</span> {entries || localEntries ? balance.count : '—'}개</strong>
+      <strong className="fruit-count"><span className="fruit-symbol" aria-hidden="true"><i/><i/></span> {entries || localEntries ? balance.count : '—'}개</strong>
     </div>
     <ul className="fruit-rules">{Object.entries(fruitKinds).map(([kind, {points,label,note}]) => <li key={kind}>
       <strong>{label}</strong> <span>+{points}개</span><small>{note}</small>
