@@ -80,14 +80,26 @@ export default function Resume() {
       <div className="compass-intro">
         <p className="compass-kicker">공공기관·사업체 근로자를 위한 자가점검</p>
         <h1 className="compass-brand-title">
-          <Image src="/brand/safety-compass.svg" alt="" width={84} height={84} unoptimized />
+          <Image src="/brand/safety-compass.svg" alt="" width={48} height={48} unoptimized />
           <span>안전나침반</span>
         </h1>
         <p className="compass-tagline">우리 일터의 안전, 어디부터 바꿀까요?</p>
-        <p className="compass-description">
-          <span>점검 범위를 고르고 한 문항씩 답하세요.</span>
-          <span>결과에서 현장 개선에 필요한 조치를 확인하세요.</span>
-        </p>
+      </div>
+      <div className="compass-start">
+        <section className="compass-next" aria-labelledby="compass-next-title">
+          <span>지금 할 일</span><h2 id="compass-next-title">{next.title}</h2><p>{next.detail}</p>
+          <div className="actions"><Link className="compass-primary" href={next.href}>{next.label}</Link>
+            {next.href !== '/assessment/#restart' && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
+          </div>
+        </section>
+        <div className="compass-marks">
+          <Image src={universityMark} alt="" sizes="30px" />
+          <Image src={programMark} alt="" sizes="30px" />
+          <div className="compass-affiliation">
+            <span>동아대학교 대학원</span>
+            <strong>재난관리학과</strong>
+          </div>
+        </div>
       </div>
       <div className="compass-score-panel">
         <div className="compass-score">
@@ -103,23 +115,7 @@ export default function Resume() {
             <ScoreLevelBadge score={diagnosis?.total} />
           </div>
         </div>
-        <ScoreLevelScale score={diagnosis?.total} />
-      </div>
-      <div className="compass-start">
-        <section className="compass-next" aria-labelledby="compass-next-title">
-          <span>지금 할 일</span><h2 id="compass-next-title">{next.title}</h2><p>{next.detail}</p>
-          <div className="actions"><Link className="compass-primary" href={next.href}>{next.label}</Link>
-            {next.href !== '/assessment/#restart' && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
-          </div>
-        </section>
-        <div className="compass-marks">
-          <Image src={universityMark} alt="" sizes="(max-width: 700px) 30px, 38px" />
-          <Image src={programMark} alt="" sizes="(max-width: 700px) 30px, 38px" />
-          <div className="compass-affiliation">
-            <span>동아대학교 대학원</span>
-            <strong>재난관리학과</strong>
-          </div>
-        </div>
+        <ScoreLevelScale score={diagnosis?.total} compact />
       </div>
     </header>
     <section className="compass-path" aria-labelledby="compass-path-title">

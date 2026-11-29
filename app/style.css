@@ -431,26 +431,33 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .case-summary div{border-bottom:1px solid var(--line);padding:8px 0}.case-summary dt{font-weight:700}.case-summary dd{margin:0;white-space:pre-wrap}
 @media(max-width:580px){.case-steps{grid-template-columns:1fr}}
 @media(max-width:780px){.reader{display:block;padding:12px}.toc{position:static;max-height:none;overflow:visible;margin-bottom:14px}.toc-topics{max-height:13rem;overflow:auto}.bar{padding:12px}.bar nav{gap:10px}}
-.compass-hero{display:grid;grid-template-areas:"intro score" "start score";grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);align-items:center;gap:10px clamp(22px,4vw,42px);padding:clamp(22px,4vw,48px);border-radius:23px;background:repeating-linear-gradient(135deg,#d5faff12 0 1px,transparent 1px 26px),radial-gradient(ellipse at right,#007068,#133f69 72%);color:#fff}
-.compass-intro{position:relative;z-index:1}.compass-intro h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.03;margin:.12em 0 .24em;letter-spacing:-.065em}.compass-kicker{color:#ffe397;font-weight:700}.compass-tagline{font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:700;margin-bottom:.35em}
-.compass-intro .compass-brand-title{display:flex;align-items:center;gap:.23em;font-size:clamp(1.86rem,6vw,4.6rem);word-break:keep-all}
-.compass-brand-title img{display:block;flex:none;width:1.12em;height:1.12em;border-radius:.22em;border:1px solid #a7dfd477}
-.compass-hero .actions{margin-top:22px}.compass-primary,.compass-secondary{display:inline-block;border-radius:10px;padding:10px 15px;font-weight:750;text-decoration:none}.compass-primary{background:#ffdc70;color:#172c3d}.compass-secondary{border:1px solid #bbe4f2;color:#fff}
-.compass-marks{--seal-size:38px;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:16px;padding:10px 12px;border:1px solid #ffffff26;border-radius:8px;background:#0b142b;color:#fff}
+.compass-hero{display:grid;grid-template-areas:"intro score" "start score";grid-template-columns:minmax(0,1fr) minmax(285px,.7fr);align-items:center;gap:16px clamp(22px,4vw,44px);padding:clamp(18px,3vw,32px);border-radius:18px;background:repeating-linear-gradient(135deg,#d5faff0d 0 1px,transparent 1px 26px),radial-gradient(ellipse at right,#007068,#133f69 72%);color:#fff}
+.compass-intro{grid-area:intro;min-width:0}
+.compass-kicker{color:#ffe397;font-size:.83rem;font-weight:700;margin:0 0 8px}
+.compass-tagline{font-size:clamp(.96rem,2vw,1.15rem);font-weight:650;margin:7px 0 0;word-break:keep-all}
+.compass-brand-title{display:flex;align-items:center;gap:.23em;font-size:clamp(1.75rem,4.2vw,3.25rem);line-height:1.1;margin:0;letter-spacing:-.05em;word-break:keep-all}
+.compass-brand-title img{display:block;flex:none;width:.98em;height:.98em;border-radius:.22em;border:1px solid #a7dfd477}
+.compass-primary,.compass-secondary{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;padding:6px 12px;font-size:.91rem;font-weight:750;text-decoration:none;line-height:1.35}.compass-primary{background:#ffdc70;color:#172c3d}.compass-secondary{border:1px solid #bbe4f2;color:#fff}
+.compass-start{grid-area:start;align-self:start;min-width:0}
+.compass-next{padding:9px 12px 10px;border-inline-start:3px solid var(--sun);border-radius:0 8px 8px 0;background:#102b483d}
+.compass-next>span{color:#ffdc74;font-size:.8rem;font-weight:750}
+.compass-next h2{margin:1px 0;font-size:clamp(1rem,2vw,1.27rem);line-height:1.35;color:#fff;word-break:keep-all}
+.compass-next p{margin:3px 0 8px;color:#e1f3fa;font-size:.87rem;line-height:1.5;word-break:keep-all}
+.compass-marks{--seal-size:30px;display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-top:12px;padding:5px 8px;border:1px solid #ffffff26;border-radius:7px;background:#0b142b;color:#fff}
 .compass-marks img{display:block;width:var(--seal-size);height:var(--seal-size);padding:2px;border-radius:50%;background:#f7faff;object-fit:contain;flex:none}
 .compass-affiliation{display:grid;gap:1px;line-height:1.25;word-break:keep-all}
 .compass-affiliation span{font-size:.71rem;color:#c6d5e9}
-.compass-affiliation strong{font-size:.99rem;font-weight:800}
-@media(max-width:700px){.compass-marks{--seal-size:30px;gap:6px;padding:8px 10px}.compass-affiliation strong{font-size:.9rem}}
+.compass-affiliation strong{font-size:.88rem;font-weight:800}
 .compass-visual{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1}
 .compass-orbit,.compass-orbit i{position:absolute;border-radius:50%;inset:0;border:1px solid #b8d7dd}
 .compass-orbit i:nth-child(1){inset:10%;border-style:dashed}
 .compass-orbit i:nth-child(2){inset:22%;border-color:#d8e9ec}
 .compass-orbit i:nth-child(3){inset:4%;border:4px solid transparent;border-top-color:#bd890e;border-right-color:#168575;rotate:34deg}
-.compass-score{display:grid;grid-template-columns:clamp(100px,10vw,135px) minmax(0,1fr);align-items:center;gap:14px}
+.compass-score{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:11px}
 .compass-score-caption{display:grid;justify-items:start;gap:4px;line-height:1.4}
 .compass-score-caption>span:first-child{font-weight:800}
-.compass-visual strong{position:relative;font-size:clamp(1.6rem,3vw,2.35rem);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.compass-visual strong{position:relative;font-size:1.38rem;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.compass-visual strong small{font-size:.66rem}
 .compass-score small{font-size:.82rem;color:var(--muted)}
 .compass-path{margin:20px 0;padding:clamp(14px,3vw,26px);border:1px solid var(--line);border-radius:15px;background:#fff}
 .compass-path h2{margin:0 0 12px;font-size:clamp(1.2rem,3vw,1.55rem)}
@@ -598,23 +605,19 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .score-level-scale li[aria-current="true"]{border-color:var(--score-line);box-shadow:inset 0 0 0 1px var(--score-line)}
 .score-level-scale li small{color:inherit;font-weight:700}
 .score-level-scale li b{display:flex;align-items:center;gap:.42em}
-.compass-intro{grid-area:intro;align-self:end}
-.compass-description{margin:.7em 0 .3em;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
-.compass-description span{display:block}
-.compass-start{grid-area:start;align-self:start}
-.compass-hero .compass-start .actions{margin-top:5px}
-.compass-score-panel{grid-area:score;min-width:0;padding:clamp(12px,2vw,20px);border:1px solid #c9e4e8;border-radius:14px;color:var(--ink);background:#f6fbfe}
-.compass-score-panel .score-level-guide{margin-top:12px;padding:10px 0 0;border-top:1px solid #ccdee6;border-radius:0;background:transparent}
-.compass-score-panel .score-level-guide-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 8px}
+.compass-score-panel{grid-area:score;min-width:0;padding:14px;border:1px solid #c9e4e8;border-radius:11px;color:var(--ink);background:#f6fbfe}
+.compass-score-panel .score-level-guide{margin-top:9px;padding:8px 0 0;border-top:1px solid #ccdee6;border-radius:0;background:transparent}
+.compass-score-panel .score-level-guide-title{margin:0 0 5px;font-size:.87rem}
 .compass-score-panel .score-level-guide>small{display:block;font-size:.75rem;line-height:1.45;word-break:keep-all}
 .compass-score-panel .score-level-scale li{padding-inline:5px;word-break:keep-all}
 @media(max-width:760px){
-  .compass-hero{grid-template-areas:"intro" "score" "start";grid-template-columns:minmax(0,1fr);gap:14px}
-  .compass-score{grid-template-columns:92px minmax(0,1fr)}
-  .compass-score-panel .score-level-guide{margin-top:9px}
+  .compass-hero{grid-template-areas:"intro" "start" "score";grid-template-columns:minmax(0,1fr);gap:12px}
+  .compass-score{grid-template-columns:65px minmax(0,1fr)}
+  .compass-visual strong{font-size:1.17rem}
+  .compass-score-panel{padding:11px}
 }
 @media(max-width:360px){.score-level-scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:400px){.compass-score-panel .score-level-scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.compass-score-panel .score-level-scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .score-pending{padding-inline-start:20px}.score-pending li+li{margin-top:8px}
 .score-pending li>span{display:block;font-size:.83rem;font-weight:750;color:var(--amber)}
 .score-pending button{text-align:start;padding-inline:0}
@@ -624,10 +627,6 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .my-records .case-list:empty{display:none}
 
 /* Diagnosis, follow-up and meeting summary */
-.compass-next{padding:clamp(14px,2vw,22px);margin-bottom:14px;border:1px solid #d3f7ff61;border-radius:14px;background:#102b4866}
-.compass-next>span{color:#ffdc74;font-size:.9rem;font-weight:750}
-.compass-next h2{margin:.2rem 0;font-size:clamp(1.12rem,2vw,1.5rem);line-height:1.35;color:#fff}
-.compass-next p{margin:.25rem 0 .7rem;color:#e1f3fa;font-size:.94rem}
 .priority-checks{padding:14px 16px;margin:12px 0;border:1px solid #f2c88e;border-inline-start:5px solid #b35b11;border-radius:10px;background:#fff6e5}
 .priority-checks h3,.priority-checks p{margin:.15rem 0}
 .priority-checks ul,.diagnosis-change-list,.diagnosis-change-counts{padding:0;list-style:none}
