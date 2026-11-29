@@ -24,6 +24,15 @@ export default function Resume() {
   const progress = summarizeImprovement(plan);
   const evaluated = diagnosis?.assessed ?? 0;
   const started = diagnosis?.rows.some(row => row.answered);
+  const assessmentHref = started ? '/assessment/#resume' : '/assessment/';
+  const steps = [
+    { title:'자가진단', description:'점검 범위를 고르고 문항에 답하세요.', href:assessmentHref },
+    { title:'개선할 일 정하기', description:'결과에서 필요한 조치를 골라 저장하세요.', href:started ? '/assessment/#assessment-results' : assessmentHref },
+    { title:'조치 실행·효과 확인', description:'실행한 조치와 현장에서 달라진 점을 남기세요.', href:latest ? `/workspace/?case=${latest.id}` : '/workspace/' },
+    { title:'재진단·점수 비교', description:progress.recent !== null
+      ? `첫 진단 ${progress.baseline}점 → 재진단 ${progress.recent}점`
+      : '같은 범위로 다시 점검하고 점수 변화를 확인하세요.', href:'/improvement/#diagnosis-comparison' },
+  ];
   return <>
     <header className="compass-hero">
       <div className="compass-intro">
@@ -55,7 +64,7 @@ export default function Resume() {
         <ScoreLevelScale score={diagnosis?.total} />
       </div>
       <div className="compass-start">
-        <div className="actions"><Link className="compass-primary" href={started ? '/assessment/#resume' : '/assessment/'}>
+        <div className="actions"><Link className="compass-primary" href={assessmentHref}>
           {diagnosis?.total !== null && diagnosis?.total !== undefined ? '안전진단 검토하기' : started ? '안전진단 이어하기' : '내 일터 진단하기'}
         </Link>
         <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>
@@ -70,10 +79,17 @@ export default function Resume() {
         </div>
       </div>
     </header>
-    <section className="compass-path" aria-label="진단부터 개선까지">
-      <article><span className="path-step">1</span><h2>점검하고 답하기</h2><p>업무에 맞는 문항을 한 번에 하나씩 봅니다.</p></article>
-      <article><span className="path-step">2</span><h2>개선할 일 고르기</h2><p>제안된 조치를 살펴보고, 필요한 항목을 각각 저장하세요.</p></article>
-      <article><span className="path-step">3</span><h2>달라진 점 확인</h2><p>{progress.recent !== null ? `기준 ${progress.baseline}점 → 재진단 ${progress.recent}점` : '조치를 실행한 뒤 현장에서 무엇이 달라졌는지 남깁니다.'}</p></article>
+    <section className="compass-path" aria-labelledby="compass-path-title">
+      <h2 id="compass-path-title">진단부터 재점검까지</h2>
+      <ol>
+        {steps.map(({title, description, href}, index) => <li key={title}>
+          <Link href={href} className="compass-path-link">
+            <span className="path-step" aria-hidden="true">{index + 1}</span>
+            <span className="compass-path-copy"><strong>{title}</strong><span>{description}</span></span>
+          </Link>
+        </li>)}
+      </ol>
+      <p className="compass-path-repeat"><span aria-hidden="true">↻</span> 재진단에서 남은 항목은 다음 개선 계획에 반영하세요.</p>
     </section>
     {latest && <p className="compass-latest">최근 개선과제 <strong>{latest.scope}</strong> · {caseProgress(latest).status}</p>}
   </>;
