@@ -4,10 +4,10 @@ import {feedbackConfig, hasFeedbackSession, makeFeedbackSession, readFeedbackFor
 import {readFileSync} from 'node:fs';
 import {validate} from '../lib/records.mjs';
 import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessmentScoreLevel, assessmentTemplates, blankAssessment, decodeAssessment, domains, reportText, restartAssessment, scopeOptions} from '../lib/assessment.mjs';
-import {caseKey, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase} from '../lib/cases.mjs';
-import {fieldMeasure, followUps} from '../lib/follow-up.mjs';
+import {caseKey, caseNeedsFollowUp, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase, meetingCase} from '../lib/cases.mjs';
+import {fieldMeasure, followUps, followUpVisual, priorityChecks} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
-import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, normalizeChecklistItem, summarizeImprovement} from '../lib/improvement.mjs';
+import {captureDiagnosis, compareDiagnosisItems, decodeImprovement, emptyImprovement, improvementKey, normalizeChecklistItem, summarizeImprovement} from '../lib/improvement.mjs';
 import {chapterVisuals} from '../content/chapter-visuals.mjs';
 import {glossaryForChapter} from '../content/chapter-glossary.mjs';
 import {filterSafetyNews, mergeSafetyNews, newsTopics, officialNewsSources, safetyNews} from '../content/safety-news.mjs';
@@ -307,3 +307,29 @@ assert.equal(assess(decodeAssessment(restarted.entries[assessmentKey])).assessed
 assert.equal(restarted.entries[currentDraft], undefined);
 assert.ok(resetEntries[currentDraft]);
 for (const key of [otherDraft, improvementKey, caseKey(id)]) assert.equal(restarted.entries[key], resetEntries[key]);
+
+const drillFirst = {...before, template:'drill', answers:{...before.answers, 'training-0':'0'}};
+const drillLater = {...drillFirst, answers:{...drillFirst.answers, 'training-0':'2'},
+  evidence:{...drillFirst.evidence, 'training-0':'역할별 수행 관찰표를 확인함'}};
+assert.ok(priorityChecks(drillFirst, assess(drillFirst)).some(item => item.id === 'training-0' && item.status === '아니요'));
+assert.ok(!priorityChecks(drillLater, assess(drillLater)).some(item => item.id === 'training-0'));
+const changedQuestion = compareDiagnosisItems(drillFirst, drillLater).find(item => item.id === 'training-0');
+assert.equal(changedQuestion.change, 2);
+assert.equal(changedQuestion.afterEvidence, '역할별 수행 관찰표를 확인함');
+assert.equal(changedQuestion.needsWork, false);
+assert.deepEqual(compareDiagnosisItems(drillFirst, {...drillLater, scope:'다른 범위'}), []);
+assert.equal(caseNeedsFollowUp({...followUpCase, actionDone:false}), true);
+assert.equal(caseNeedsFollowUp({...followUpCase, actionDone:true, values:{...followUpCase.values, outcome:'partial', verificationEvidence:'추가 확인 필요'}}), true);
+assert.equal(caseNeedsFollowUp({...followUpCase, actionDone:true, values:{...followUpCase.values, outcome:'effective', verificationEvidence:'효과 확인'}}), false);
+const meeting = meetingCase({...followUpCase, values:{...followUpCase.values, owner:'점검 담당', due:'2026-12-01'}});
+assert.equal(meeting.owner, '점검 담당');
+assert.equal(meeting.due, '2026-12-01');
+for (const {id:area} of domains) {
+  const visual = followUpVisual(area);
+  if (!visual) continue;
+  const [chapter, anchor] = visual;
+  const figures = chapterVisuals[chapter];
+  const sections = prepareNotebook(content(`chapter-${chapter}.json`).sections, figures);
+  assert.ok(figures.some(({ref}) => ref && figureId(ref) === anchor) || sections.some(({tables}) => tables.some(({id}) => id === anchor)));
+}
+console.log('PASS: priority checks, compared evidence, meeting summaries and study links');

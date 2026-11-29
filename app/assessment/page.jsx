@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import FollowUp from './follow-up';
+import FollowUp, { PriorityChecks } from './follow-up';
 import ScoreStatus from './score-status';
 import SafetyGuide from './safety-guide';
-import { caseKey, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
-import { followUps } from '../../lib/follow-up.mjs';
+import { caseKey, caseNeedsFollowUp, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
+import { followUps, priorityChecks } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, hasAssessmentInput, reportText, restartAssessment } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
 import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
@@ -17,7 +16,6 @@ const answerChoices = [['2','예'],['0','아니요'],['1','일부만'],['unknown
 const answerLabels = Object.fromEntries(answerChoices);
 
 export default function Assessment() {
-  const router = useRouter();
   const [record, setRecord] = useState(blankAssessment);
   const [ready, setReady] = useState(false);
   const [customScope, setCustomScope] = useState(false);
@@ -25,6 +23,7 @@ export default function Assessment() {
   const [status, setStatus] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const [followUpNotice, setFollowUpNotice] = useState('');
+  const [cases, setCases] = useState([]);
   const [view, setView] = useState('scope');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [restart, setRestart] = useState(false);
@@ -38,6 +37,7 @@ export default function Assessment() {
     setRecord(saved);
     setCustomScope(saved.custom);
     setHasLegacy(Boolean(entries[assessmentDraftKey(blankAssessment())]));
+    setCases(listCases(entries));
     setReady(true);
   }, []);
 
@@ -144,15 +144,20 @@ export default function Assessment() {
   const result = assess(record);
   const report = reportText(record, result);
   const followUpItems = followUps(record);
-  function addCase(item) {
+  const savedCases = cases.filter(entry => entry.scope === record.scope.trim() && entry.template === record.template && caseNeedsFollowUp(entry));
+  function addCase(item, due) {
     try {
       const scope = record.scope.trim();
       if (!scope) return;
       const existing = listCases(readRecords().entries).find(entry =>
-        entry.scope === scope && (entry.template || '') === record.template && entry.focus === item.id && entry.kind === item.kind && !entry.actionDone);
+        entry.scope === scope && entry.template === record.template && entry.focus === item.id && entry.kind === item.kind && caseNeedsFollowUp(entry));
       const task = existing ?? makeFollowUpCase(crypto.randomUUID().replaceAll('-', ''), new Date().toISOString(), {...record, scope}, item);
-      if (!existing) saveRecord(caseKey(task.id), JSON.stringify(task));
-      router.push(`/workspace/?case=${task.id}`);
+      if (!existing) {
+        if (due) task.values.due = due;
+        saveRecord(caseKey(task.id), JSON.stringify(task));
+      }
+      setCases(previous => [task, ...previous.filter(entry => entry.id !== task.id)]);
+      setFollowUpNotice(existing ? '이미 저장한 과제입니다. 이 화면에서 이어서 열 수 있습니다.' : '개선과제를 저장했습니다. 다른 과제도 이 화면에서 계속 저장할 수 있습니다.');
     } catch {
       setFollowUpNotice('개선과제를 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
     }
@@ -307,10 +312,11 @@ export default function Assessment() {
     </section>}
     {!restart && view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
       <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'} · {answered}/{result.size}문항 응답</p>
+      {answered > 0 && <PriorityChecks items={priorityChecks(record, result)} openQuestion={openQuestion} />}
       <ScoreStatus result={result} openQuestion={openQuestion} />
       {status.includes('안전 열매') && <p className="fruit-earned" role="status">{status}</p>}
       {result.total !== null && record.scope.trim() && <Link href="/improvement/#diagnosis-comparison">비교할 점수로 등록하기 →</Link>}
-      <FollowUp items={followUpItems} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
+      <FollowUp items={followUpItems} savedCases={savedCases} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
         openQuestion={openQuestion} chooseScope={() => open('scope')} />
       {!followUpItems.length && result.total === null && <p>응답을 선택하면 보완할 항목과 확인할 근거가 여기에 나타납니다.</p>}
       {!followUpItems.length && result.total === 100 && <p>이번 진단의 모든 문항에서 실행과 근거를 확인했습니다. 점수와 문항별 응답에서 기록을 다시 볼 수 있습니다.</p>}

@@ -11,6 +11,7 @@ import {readRecords, saveRecord} from '../../lib/records.mjs';
 import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {fieldMeasure} from '../../lib/follow-up.mjs';
 import {fruitNotice, recordFruits} from '../../lib/rewards.mjs';
+import DiagnosisChanges from './diagnosis-changes';
 
 function ActionTiming({ name, item, onChange }) {
   const horizon = actionHorizons.find(option => option.id === item.horizon);
@@ -121,6 +122,7 @@ export default function Improvement() {
             plan.baseline ? '조치 후 다시 평가한 점수를 비교 기록에 저장하세요.' : '현재 점수를 첫 진단으로 저장하면 개선 목표를 세울 수 있습니다.'}</p>}
           <div className="actions"><Link className="cta" href={current.scope.trim() && sameScope ? '/assessment/#resume' : '/assessment/'}>
             {!current.scope.trim() ? '점검 범위 선택하기' : !sameScope ? '자가진단에서 범위 선택' : '자가진단 열기'}</Link>
+            {plan.baseline && sameScope && current.scope.trim() && <Link href="/assessment/#restart">같은 범위로 다시 진단</Link>}
             {canCapture && <button className="diagnosis-primary" onClick={capture}>{plan.baseline ? '재진단 점수로 저장' : '기준 점수로 저장'}</button>}</div>
         </div>
       </div>
@@ -151,6 +153,7 @@ export default function Improvement() {
         </div>
         <small id="improvement-target-range">설정 범위 {result.baseline}~100점</small>
       </form>
+      <DiagnosisChanges baseline={plan.baseline} recent={plan.recent} canOpenQuestion={sameScope} />
       </section>}
       <p role="status">{notice}</p>
     </section>

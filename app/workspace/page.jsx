@@ -8,6 +8,7 @@ import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../
 import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisContext, hasVerification, listCases, makeCase } from '../../lib/cases.mjs';
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 import QuickCase from './quick-case';
+import SavedCases from './saved-cases';
 
 const caseExamples = [
   {title:'시설 점검 후속조치 누락', description:'점검에서 발견한 문제를 누가 처리할지 정해지지 않았어요.'},
@@ -151,13 +152,7 @@ export default function Workspace() {
       </form>
       <p role="status">{notice}</p>
     </section>
-    <section className="paper"><h2>저장된 사례 이어하기</h2>
-      {ready && !cases.length && <p>아직 작성한 사례가 없습니다.</p>}
-      <ul className="case-list">{cases.map(record => <li key={record.id}>
-        <button onClick={() => openCase(record)}>{record.focus ? record.context?.items[Number(record.focus.split('-')[1])]?.question || record.scope : record.scope}</button>
-        <span>{caseProgress(record).status}</span>
-      </li>)}</ul>
-    </section>
+    <SavedCases cases={cases} ready={ready} openCase={openCase} />
   </main>;
 
   if (active.focus) return <QuickCase record={active} area={sourceLabel(active.source, active)} update={update} showCases={showCases} notice={notice} />;

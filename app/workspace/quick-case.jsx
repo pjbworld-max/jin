@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { caseProgress, caseReport, hasVerification, verificationChoices } from '../../lib/cases.mjs';
-import { fieldMeasure } from '../../lib/follow-up.mjs';
+import { fieldMeasure, followUpStudy, followUpVisual } from '../../lib/follow-up.mjs';
 import { caseWorkGuide } from '../../lib/follow-up-examples.mjs';
 
 function ActionGuide({ guide, isEvidence }) {
@@ -26,6 +26,8 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
   const isEvidence = record.kind === 'evidence';
   const item = record.context?.items[Number(record.focus.split('-')[1])];
   const guide = caseWorkGuide(record);
+  const study = followUpStudy(record.template, record.source);
+  const visual = followUpVisual(record.source);
   const verificationChecks = values.verificationChecks ?? [];
   const canReview = hasVerification(record);
   const measure = fieldMeasure(values);
@@ -46,7 +48,12 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
         <p><strong>진단 응답</strong> · {item.rating}{item.evidence && ` / 내가 남긴 근거 · ${item.evidence}`}</p>
       </div>}
       <p className="quick-case-next">{values.action || '확인하거나 실행할 일을 적어 주세요.'}</p>
+      <p className="quick-case-schedule"><strong>담당 역할</strong> {values.owner || '미정'} <strong>확인 예정일</strong> {values.due || '미정'}</p>
       <ActionGuide guide={guide} isEvidence={isEvidence} />
+      {study && <details className="diagnosis-extra"><summary>이 조치의 근거 · 관련 서브노트</summary>
+        <p>{study[0]}</p><Link href={`/chapters/${study[3]}/#${study[4]}`}>제{study[3]}장 서브노트 보기</Link>
+        {visual && <p><Link href={`/chapters/${visual[0]}/#${visual[1]}`}>{visual[2]} 보기</Link></p>}
+      </details>}
       <details className="diagnosis-extra"><summary>내용 수정 · 담당자와 날짜 추가</summary>
       <label className="note">{isEvidence ? '확인 방법' : '해볼 조치'}
         <textarea rows={2} maxLength={1200} value={values.action || ''} onChange={e => update('action',e.target.value)} />

@@ -622,6 +622,44 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .records-local a{display:inline-block;margin-inline-start:6px;font-weight:700}
 .my-records .case-list small{display:block;color:var(--muted)}
 .my-records .case-list:empty{display:none}
+
+/* Diagnosis, follow-up and meeting summary */
+.compass-next{padding:clamp(14px,2vw,22px);margin-bottom:14px;border:1px solid #d3f7ff61;border-radius:14px;background:#102b4866}
+.compass-next>span{color:#ffdc74;font-size:.9rem;font-weight:750}
+.compass-next h2{margin:.2rem 0;font-size:clamp(1.12rem,2vw,1.5rem);line-height:1.35;color:#fff}
+.compass-next p{margin:.25rem 0 .7rem;color:#e1f3fa;font-size:.94rem}
+.priority-checks{padding:14px 16px;margin:12px 0;border:1px solid #f2c88e;border-inline-start:5px solid #b35b11;border-radius:10px;background:#fff6e5}
+.priority-checks h3,.priority-checks p{margin:.15rem 0}
+.priority-checks ul,.diagnosis-change-list,.diagnosis-change-counts{padding:0;list-style:none}
+.priority-checks li{display:flex;align-items:baseline;gap:8px;margin-top:5px}
+.priority-checks li>span{flex:none;padding:2px 7px;border-radius:5px;background:#ffe5ba;color:#713809;font-size:.78rem;font-weight:700}
+.priority-checks li>button{background:none;border:0;text-align:left;color:#683409;text-decoration:underline;padding:5px 0;min-height:32px}
+.follow-up-overview form .note{max-width:20rem;margin-top:6px}
+.quick-case-schedule{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--muted)}
+.diagnosis-changes{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.diagnosis-change-counts{display:flex;flex-wrap:wrap;gap:6px}
+.diagnosis-change-counts li{border-radius:8px;background:#edf6f4;padding:6px 10px}
+.diagnosis-change-list li{padding:10px 12px;margin:.5rem 0;border:1px solid var(--line);border-radius:8px}
+.diagnosis-change-question{display:flex;gap:5px 16px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.diagnosis-change-question span{color:var(--green);font-weight:700}
+.diagnosis-basis,.meeting-sheet dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:.4rem 0}
+.diagnosis-basis dt,.meeting-sheet dt{font-weight:700;font-size:.86rem;color:var(--muted)}
+.diagnosis-basis dd,.meeting-sheet dd{margin:0;overflow-wrap:anywhere}
+.saved-cases-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.saved-cases-heading h2{margin:0}
+.meeting-choice{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+.meeting-choice input{flex:none}
+.meeting-sheet{background:#f8fbfa;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.meeting-sheet section+section{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.meeting-sheet h3,.meeting-sheet h4{margin:0 0 5px}
+.meeting-sheet h3 small{font-weight:500;color:var(--muted)}
+@media(max-width:560px){.diagnosis-basis,.meeting-sheet dl{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  body:has(.meeting-sheet){background:#fff;color:#000}
+  body:has(.meeting-sheet)>:not(main),main:has(.meeting-sheet)>:not(.saved-cases),.saved-cases:has(.meeting-sheet)>:not(.meeting-sheet){display:none!important}
+  body:has(.meeting-sheet) main, .saved-cases:has(.meeting-sheet),.meeting-sheet{margin:0;padding:0;border:0;max-width:none;width:auto;background:#fff;box-shadow:none}
+  .meeting-sheet section{break-inside:avoid}
+}
 .record-transfer{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .record-transfer>div{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f3f8fd}
 .record-transfer h3{margin:0}.record-transfer p{margin:7px 0}
