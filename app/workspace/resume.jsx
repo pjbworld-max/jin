@@ -35,7 +35,7 @@ export default function Resume() {
         <p className="compass-tagline">우리 일터의 안전, 어디부터 바꿀까요?</p>
         <p className="compass-description">
           <span>점검 범위를 고르고 한 문항씩 답하세요.</span>
-          <span>결과에서 현장 개선 조치 한 가지를 제안합니다.</span>
+          <span>결과에서 현장 개선에 필요한 조치를 확인하세요.</span>
         </p>
       </div>
       <div className="compass-score-panel">
@@ -72,7 +72,7 @@ export default function Resume() {
     </header>
     <section className="compass-path" aria-label="진단부터 개선까지">
       <article><span className="path-step">1</span><h2>점검하고 답하기</h2><p>업무에 맞는 문항을 한 번에 하나씩 봅니다.</p></article>
-      <article><span className="path-step">2</span><h2>할 일 하나 고르기</h2><p>답변에 따라 제안된 조치나 확인할 자료를 저장합니다.</p></article>
+      <article><span className="path-step">2</span><h2>개선할 일 고르기</h2><p>제안된 조치를 살펴보고, 필요한 항목을 각각 저장하세요.</p></article>
       <article><span className="path-step">3</span><h2>달라진 점 확인</h2><p>{progress.recent !== null ? `기준 ${progress.baseline}점 → 재진단 ${progress.recent}점` : '조치를 실행한 뒤 현장에서 무엇이 달라졌는지 남깁니다.'}</p></article>
     </section>
     {latest && <p className="compass-latest">최근 개선과제 <strong>{latest.scope}</strong> · {caseProgress(latest).status}</p>}
