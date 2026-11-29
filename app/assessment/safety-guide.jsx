@@ -1,16 +1,28 @@
-const stops = [['scope',46], ['questions',128], ['result',210]];
+const trackStart = 29;
+const trackWidth = 198;
 
-export default function SafetyGuide({ stage, complete }) {
-  const active = stops.findIndex(([id]) => id === stage);
+export default function SafetyGuide({ stage, questionIndex, responses, complete }) {
+  const count = responses.length;
+  const cellWidth = trackWidth / count;
+  const firstUnanswered = responses.indexOf(false);
+  const active = stage === 'questions' ? questionIndex :
+    stage === 'result' ? (complete || firstUnanswered < 0 ? count - 1 : firstUnanswered) : -1;
   const celebrating = stage === 'result' && complete;
+  const position = trackStart + (Math.max(active, 0) + .5) * cellWidth;
+  const caption = stage === 'scope' ? `${count}문항 · 출발 준비` :
+    celebrating ? `${count}/${count}문항 평가 완료` :
+    stage === 'result' ? '중간 결과 확인' : `${active + 1} / ${count}번 문항`;
 
-  return <svg className="safety-guide" data-stage={stage} viewBox="0 0 256 140"
+  return <svg className="safety-guide" data-stage={stage} viewBox="0 0 256 156"
     aria-hidden="true" focusable="false">
-    <rect x="10" y="10" width="236" height="124" rx="22" fill="#d6fff2" fillOpacity=".07" stroke="#bcf6eb" strokeOpacity=".22" />
-    <path d="M46 118h164" stroke="#dbfff5" strokeOpacity=".4" strokeWidth="2" strokeDasharray="3 7" strokeLinecap="round" />
-    {stops.map(([id,x], index) => <circle key={id} cx={x} cy="118" r={index === active ? 5 : 3.5}
-      fill={index <= active ? '#ffdb73' : '#a0c8c9'} />)}
-    <g className="safety-guide-worker" data-celebrating={celebrating || undefined}>
+    <rect x="4" y="6" width="248" height="144" rx="18" fill="#d6fff2" fillOpacity=".07" stroke="#bcf6eb" strokeOpacity=".22" />
+    {responses.map((answered, index) => <rect className="safety-guide-cell" key={index}
+      x={trackStart + index * cellWidth + 1} y="115" width={cellWidth - 2} height="13" rx="2"
+      data-current={index === active || undefined} data-answered={answered || undefined} />)}
+    <text x="128" y="142" textAnchor="middle" fill="#e0f8f5" fontSize="11" fontWeight="700">{caption}</text>
+    <g className="safety-guide-worker" style={{transform:`translateX(${position}px)`}}
+      data-celebrating={celebrating || undefined}>
+      <g key={active} className="safety-guide-stride">
       <ellipse cy="109" rx="22" ry="4" fill="#07263f" opacity=".38" />
       <g className="safety-guide-legs" strokeLinecap="round" fill="none">
         <path className="safety-guide-leg rear" d="M-5 84l-3 12-5 9h-5" stroke="#66b5b3" strokeWidth="7" />
@@ -36,6 +48,7 @@ export default function SafetyGuide({ stage, complete }) {
       </g>
       {celebrating && <path className="safety-guide-spark" d="M32 34v9m-4.5-4.5h9M14 26v6m-3-3h6"
         fill="none" stroke="#ffdb73" strokeWidth="2" strokeLinecap="round" />}
+      </g>
     </g>
   </svg>;
 }

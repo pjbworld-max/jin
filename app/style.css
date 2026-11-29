@@ -477,19 +477,20 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .diagnosis-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,254px);gap:14px;align-items:center}
 .diagnosis-hero-copy p{word-break:keep-all}
 .safety-guide{display:block;width:100%;max-width:254px;justify-self:end}
-.safety-guide-worker{transform:translateX(46px);transition:transform .72s ease-in-out}
-.safety-guide[data-stage="questions"] .safety-guide-worker{transform:translateX(128px)}
-.safety-guide[data-stage="result"] .safety-guide-worker{transform:translateX(210px)}
-.safety-guide[data-stage="questions"] .safety-guide-leg{transform-origin:0 84px;animation:guide-walk .36s ease-in-out 2}
+.safety-guide-worker{transition:transform .32s ease-in-out}
+.safety-guide-cell{fill:#164356;stroke:#8db9c1;stroke-width:1}
+.safety-guide-cell[data-answered]{fill:#8de6cf;stroke:#8de6cf}
+.safety-guide-cell[data-current]{fill:#ffdb73;stroke:#fff1bd;stroke-width:1.5}
+.safety-guide[data-stage="questions"] .safety-guide-leg{transform-origin:0 84px;animation:guide-walk .32s ease-in-out}
 .safety-guide[data-stage="questions"] .safety-guide-leg.rear{animation-direction:reverse}
-.safety-guide[data-stage="questions"] .safety-guide-body{animation:guide-bob .36s ease-in-out 2}
+.safety-guide[data-stage="questions"] .safety-guide-body{animation:guide-bob .32s ease-in-out}
 .safety-guide-spark{animation:guide-spark .45s ease-out}
 @keyframes guide-walk{0%,100%{transform:rotate(0)}25%{transform:rotate(17deg)}75%{transform:rotate(-17deg)}}
 @keyframes guide-bob{50%{transform:translateY(-3px)}}
 @keyframes guide-spark{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){
   .diagnosis-hero{grid-template-columns:minmax(0,1fr);gap:6px}
-  .safety-guide{max-width:158px;justify-self:start}
+  .safety-guide{max-width:232px;justify-self:start}
 }
 @media(prefers-reduced-motion:reduce){
   .safety-guide-worker{transition:none}

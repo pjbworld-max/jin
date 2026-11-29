@@ -192,7 +192,8 @@ export default function Assessment() {
             <li key={id} aria-current={view === id ? 'step' : undefined}>{i + 1}. {label}</li>)}
         </ol>
       </div>
-      <SafetyGuide stage={restart ? 'scope' : view} complete={result.total !== null} />
+      <SafetyGuide stage={restart ? 'scope' : view} questionIndex={questionIndex}
+        responses={questions.map(({id}) => Boolean(record.answers[id]))} complete={result.total !== null} />
     </header>
     {!restart && ready && hasAssessmentInput(record) && <div className="diagnosis-card">
       <button type="button" className="diagnosis-secondary" onClick={() => setRestart(true)}>현재 진단 다시 시작</button>
