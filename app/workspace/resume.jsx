@@ -61,13 +61,11 @@ export default function Resume() {
         <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>
         {latest && <Link className="compass-secondary" href={`/workspace/?case=${latest.id}`}>최근 개선과제 열기</Link>}</div>
         <div className="compass-marks">
-          <div className="compass-mark">
-            <Image src={universityMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
-            <span>동아대학교</span>
-          </div>
-          <div className="compass-mark">
-            <Image src={programMark} alt="" sizes="(max-width: 700px) 48px, 62px" />
-            <span>재난·응급관리 <small>DADEM</small></span>
+          <Image src={universityMark} alt="" sizes="(max-width: 700px) 30px, 38px" />
+          <Image src={programMark} alt="" sizes="(max-width: 700px) 30px, 38px" />
+          <div className="compass-affiliation">
+            <span>동아대학교 대학원</span>
+            <strong>재난관리학과</strong>
           </div>
         </div>
       </div>
