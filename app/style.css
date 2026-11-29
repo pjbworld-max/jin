@@ -368,6 +368,15 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .follow-up-primary{min-height:44px;background:#006458;color:#fff;font-weight:750}
 .follow-up-list,.follow-up-study{display:grid;gap:10px}
 .follow-up-list{margin-top:10px}
+.follow-up-group{margin-top:16px}
+.follow-up-group h4{margin:0 0 6px}
+.follow-up-group h4 span{margin-inline-start:4px;color:var(--muted);font-size:.85em}
+.follow-up-group .follow-up-list{margin:0;padding:0;list-style:none;gap:8px}
+.follow-up-overview{padding:10px 13px;min-width:0}
+.follow-up-overview .follow-up-label{margin:0 0 2px}
+.follow-up-overview .follow-up-action{margin:0;line-height:1.55;word-break:keep-all}
+.follow-up-overview .actions{margin:6px 0 0;gap:6px}
+.follow-up-overview>details{margin-top:5px}
 .follow-up-study dt{font-weight:750;color:var(--green)}
 .follow-up-study dd{margin:0}
 .follow-up-field-guide{background:#f3f8fd}
