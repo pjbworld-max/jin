@@ -10,7 +10,9 @@ import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
 import {captureDiagnosis, decodeImprovement, emptyImprovement, improvementKey, normalizeChecklistItem, summarizeImprovement} from '../lib/improvement.mjs';
 import {chapterVisuals} from '../content/chapter-visuals.mjs';
 import {glossaryForChapter} from '../content/chapter-glossary.mjs';
-import {filterSafetyNews, newsTopics, officialNewsSources, safetyNews} from '../content/safety-news.mjs';
+import {filterSafetyNews, mergeSafetyNews, newsTopics, officialNewsSources, safetyNews} from '../content/safety-news.mjs';
+import {loadSafetyNews, newsFeeds, parseSafetyFeed} from '../lib/safety-news-feed.mjs';
+import {safetyNewsDate} from '../lib/safety-news-date.mjs';
 import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
@@ -106,6 +108,20 @@ assert.deepEqual(filterSafetyNews({topic:'fire', template:'drill', query:'연쇄
 assert.equal(filterSafetyNews({topic:'training',template:'drill'}).length, 4);
 assert.equal(filterSafetyNews({topic:'training',query:'안전한국훈련'}).length, 3);
 assert.equal(filterSafetyNews({topic:'disaster', template:'maintenance'}).length, 0);
+
+const newsRss = `<rss><channel><item><title><![CDATA[재난 대응 &amp; 합동훈련]]></title>
+<link><![CDATA[https://www.mois.go.kr/news?id=1&year=2026]]></link>
+<pubDate>일, 29 11월 2026 00:10:00 KST</pubDate></item>
+<item><title>산업재해</title><link>https://example.com/news</link><pubDate>Sun, 29 Nov 2026 01:00:00 GMT</pubDate></item></channel></rss>`;
+const parsedNews = parseSafetyFeed(newsRss, newsFeeds[0]);
+assert.equal(safetyNewsDate(new Date('2026-11-28T15:00:00Z')), '2026-11-29');
+assert.equal(parsedNews.length, 1);
+assert.equal(parsedNews[0].published, '2026-11-29');
+assert.equal(parsedNews[0].title, '재난 대응 & 합동훈련');
+assert.equal(filterSafetyNews({topic:'training', template:'drill', items:mergeSafetyNews(parsedNews)})[0].id, parsedNews[0].id);
+const partialFeed = await loadSafetyNews(async url => url === newsFeeds[0].url ? new Response(newsRss) : new Response('', {status:503}));
+assert.deepEqual(partialFeed.sources.map(source => source.ok), [true, false]);
+assert.deepEqual(partialFeed.items, parsedNews);
 assert.throws(() => validate({schema:'legacy',entries:{}}));
 const diagnosis = blankAssessment();
 assert.deepEqual([0,49,50,69,70,84,85,100].map(score => assessmentScoreLevel(score)?.label),

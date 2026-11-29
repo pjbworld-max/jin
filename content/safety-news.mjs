@@ -1,5 +1,4 @@
 // 게시일 기준으로 조회한다. 조사보고서는 사고 발생일도 별도로 기록한다.
-export const newsReviewedOn = '2026-11-28';
 
 export const newsTopics = {
   industry: { label: '산업재해', newsQuery: '산업재해 현장 안전 사고 예방' },
@@ -108,13 +107,29 @@ export const safetyNews = [
   },
 ];
 
-export function filterSafetyNews({ topic = 'all', template = '', query = '' } = {}) {
+export function filterSafetyNews({ topic = 'all', template = '', query = '', items = safetyNews } = {}) {
   const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
   const keyword = normalize(query);
-  return safetyNews.filter(item =>
+  return items.filter(item =>
     (topic === 'all' || item.topic === topic || item.relatedTopics?.includes(topic)) &&
     (!template || item.templates.includes(template)) &&
     [item.title, item.facts, item.kind, item.publisher, ...[item.topic, ...(item.relatedTopics ?? [])].map(key => newsTopics[key].label)]
-      .some(text => normalize(text).includes(keyword))
+      .some(text => normalize(text ?? '').includes(keyword))
   ).sort((first, second) => second.published.localeCompare(first.published));
+}
+
+export function mergeSafetyNews(liveItems) {
+  const seenLinks = new Set(safetyNews.map(item => item.href));
+  const titleKey = item => `${item.publisher}:${item.title.normalize('NFKC').replace(/\s+/g, '')}`;
+  const seenTitles = new Set(liveItems.filter(item => seenLinks.has(item.href)).map(titleKey));
+  const live = [...liveItems].sort((first, second) => second.published.localeCompare(first.published));
+  // Keep the editorial interpretation when its source shares the same link.
+  const fresh = live.filter(item => {
+    const title = titleKey(item);
+    const duplicate = seenLinks.has(item.href) || seenTitles.has(title);
+    seenLinks.add(item.href);
+    seenTitles.add(title);
+    return !duplicate;
+  });
+  return [...fresh, ...safetyNews];
 }
