@@ -13,9 +13,8 @@ export default function IllustratedHeader({ theme, chapter, children }) {
   };
   return <header className={`hero illustrated-header${isChapter ? ' notebook-hero' : ''}`}>
     <div className="illustrated-header-copy">{children}</div>
-    <figure className="header-scene" data-scene={isChapter ? `chapter-${chapter}` : theme}>
-      <div className={`header-photo${isChapter ? ' header-photo--chapter' : ''}`} style={style} aria-hidden="true" />
-      <figcaption>AI 생성 예시 이미지</figcaption>
-    </figure>
+    <div className="header-scene" data-scene={isChapter ? `chapter-${chapter}` : theme} aria-hidden="true">
+      <div className={`header-photo${isChapter ? ' header-photo--chapter' : ''}`} style={style} />
+    </div>
   </header>;
 }
