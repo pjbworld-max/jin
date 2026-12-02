@@ -10,6 +10,7 @@ import { caseKey, caseNeedsFollowUp, listCases, makeFollowUpCase } from '../../l
 import { followUps, priorityChecks } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, hasAssessmentInput, reportText, restartAssessment } from '../../lib/assessment.mjs';
 import { readRecords, saveRecord, writeRecords } from '../../lib/records.mjs';
+import { linkStoredDiagnosis, syncCompletedDiagnosis } from '../../lib/improvement.mjs';
 import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
 
 const responseStates = {'0':'unimplemented', '1':'partial', '2':'checked', unknown:'deferred'};
@@ -33,8 +34,17 @@ export default function Assessment() {
     if (restart) document.getElementById('restart-title')?.focus();
   }, [restart]);
   useEffect(() => {
-    const {entries} = readRecords();
-    const saved = decodeAssessment(entries[assessmentKey]);
+    const data = readRecords();
+    const {entries} = data;
+    let saved = decodeAssessment(entries[assessmentKey]);
+    if (!saved.attempt && saved.scope.trim() && assess(saved).total !== null) {
+      try {
+        saved = linkStoredDiagnosis(entries, saved);
+        writeRecords(data);
+      } catch {
+        setStatus('이전 진단을 자동 연결하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
+      }
+    }
     setRecord(saved);
     setCustomScope(saved.custom);
     setHasLegacy(Boolean(entries[assessmentDraftKey(blankAssessment())]));
@@ -89,6 +99,7 @@ export default function Assessment() {
   function confirmRestart() {
     try {
       const data = readRecords();
+      linkStoredDiagnosis(data.entries, decodeAssessment(data.entries[assessmentKey]));
       const next = restartAssessment(data.entries);
       writeRecords({...data, entries:next.entries});
       setRecord(next.record);
@@ -130,11 +141,14 @@ export default function Assessment() {
   }
 
   function update(next) {
-    const earnedEvent = !next.rewardCounted && next.scope.trim() && assess(next).total !== null;
-    const saved = earnedEvent ? {...next,rewardCounted:true} : next;
+    const complete = Boolean(next.scope.trim() && assess(next).total !== null);
+    const earnedEvent = complete && !next.rewardCounted;
     try {
-      const fruit = saveRecord(assessmentKey, JSON.stringify(saved), entries =>
-        earnedEvent ? recordFruits(entries, [{kind:'diagnosis'}]) : 0);
+      const saved = complete ? {...next, rewardCounted:true, attempt:next.attempt || crypto.randomUUID().replaceAll('-', '')} : next;
+      const fruit = saveRecord(assessmentKey, JSON.stringify(saved), entries => {
+        if (complete) syncCompletedDiagnosis(entries, saved);
+        return earnedEvent ? recordFruits(entries, [{kind:'diagnosis'}]) : 0;
+      });
       setRecord(saved);
       setStatus(['이 브라우저에 저장했습니다.', fruitNotice(fruit)].filter(Boolean).join(' '));
     } catch {
@@ -315,12 +329,18 @@ export default function Assessment() {
     </section>}
     {!restart && view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
       <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'} · {answered}/{result.size}문항 응답</p>
-      {answered > 0 && <PriorityChecks items={priorityChecks(record, result)} openQuestion={openQuestion} />}
       <ScoreStatus result={result} openQuestion={openQuestion} />
+      {record.scope.trim() && answered > 0 && <div className="diagnosis-next-step">
+        <Link className="cta" href="/improvement/">개선 체크리스트 열기 <span aria-hidden="true">→</span></Link>
+        <span>{result.total === null ? '지금까지 답한 항목으로 먼저 확인할 일을 볼 수 있어요.' : '이번 점수와 답변에 맞는 개선할 일을 바로 볼 수 있어요.'}</span>
+      </div>}
+      {answered > 0 && <PriorityChecks items={priorityChecks(record, result)} openQuestion={openQuestion} />}
       {status.includes('안전 열매') && <p className="fruit-earned" role="status">{status}</p>}
-      {result.total !== null && record.scope.trim() && <Link href="/improvement/#diagnosis-comparison">비교할 점수로 등록하기 →</Link>}
-      <FollowUp items={followUpItems} template={record.template} savedCases={savedCases} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
-        openQuestion={openQuestion} chooseScope={() => open('scope')} />
+      {followUpItems.length > 0 && <details className="diagnosis-extra">
+        <summary>개선할 일 미리 보기 · {followUpItems.length}개</summary>
+        <FollowUp items={followUpItems} template={record.template} savedCases={savedCases} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
+          openQuestion={openQuestion} chooseScope={() => open('scope')} />
+      </details>}
       {!followUpItems.length && result.total === null && <p>응답을 선택하면 보완할 항목과 확인할 근거가 여기에 나타납니다.</p>}
       {!followUpItems.length && result.total === 100 && <p>이번 진단의 모든 문항에서 실행과 근거를 확인했습니다. 점수와 문항별 응답에서 기록을 다시 볼 수 있습니다.</p>}
       <div className="diagnosis-actions">

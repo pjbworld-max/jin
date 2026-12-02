@@ -17,7 +17,7 @@ export default function ScoreStatus({ result, openQuestion }) {
         <span>{assessed}/{size}문항 평가 완료</span>
       </div>
       <p>{level.guidance}</p>
-      <ScoreLevelScale score={total} />
+      <details className="current-level-details"><summary>점수와 개선 단계 기준</summary><ScoreLevelScale score={total} /></details>
     </> : <><p><strong>{scoredOnly !== null
       ? `평가된 문항의 참고 점수 ${scoredOnly}/100`
       : '아직 점수에 반영된 문항이 없습니다.'}</strong> <span>· {assessed}/{size}문항 평가됨</span></p>

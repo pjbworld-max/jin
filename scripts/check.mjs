@@ -7,7 +7,7 @@ import {assess, assessmentDomains, assessmentDraftKey, assessmentKey, assessment
 import {caseKey, caseNeedsFollowUp, caseProgress, caseReport, caseSteps, diagnosisContext, listCases, makeCase, makeFollowUpCase, meetingCase} from '../lib/cases.mjs';
 import {fieldMeasure, followUps, followUpVisual, priorityChecks} from '../lib/follow-up.mjs';
 import {caseWorkGuide} from '../lib/follow-up-examples.mjs';
-import {captureDiagnosis, compareDiagnosisItems, decodeImprovement, emptyImprovement, improvementKey, normalizeChecklistItem, summarizeImprovement} from '../lib/improvement.mjs';
+import {captureDiagnosis, compareDiagnosisItems, decodeImprovement, emptyImprovement, improvementFor, improvementKey, improvementScopeKey, linkStoredDiagnosis, normalizeChecklistItem, summarizeImprovement, syncCompletedDiagnosis} from '../lib/improvement.mjs';
 import {chapterVisuals} from '../content/chapter-visuals.mjs';
 import {glossaryForChapter} from '../content/chapter-glossary.mjs';
 import {filterSafetyNews, mergeSafetyNews, newsTopics, officialNewsSources, safetyNews} from '../content/safety-news.mjs';
@@ -351,3 +351,24 @@ for (const {id:area} of domains) {
   assert.ok(figures.some(({ref}) => ref && figureId(ref) === anchor) || sections.some(({tables}) => tables.some(({id}) => id === anchor)));
 }
 console.log('PASS: priority checks, compared evidence, meeting summaries and study links');
+
+const linkedEntries = {[improvementKey]: JSON.stringify(original)};
+const linkedFirst = linkStoredDiagnosis(linkedEntries, before);
+assert.ok(linkedFirst.attempt);
+assert.equal(improvementFor(linkedEntries, before).recent, null);
+assert.equal(syncCompletedDiagnosis(linkedEntries, linkedFirst), false);
+const corrected = {...after, attempt:linkedFirst.attempt};
+assert.equal(syncCompletedDiagnosis(linkedEntries, corrected), true);
+assert.equal(improvementFor(linkedEntries, before).recent, null);
+const repeated = {...after, attempt:'f'.repeat(32)};
+assert.equal(syncCompletedDiagnosis(linkedEntries, repeated), true);
+assert.equal(improvementFor(linkedEntries, before).recent.attempt, repeated.attempt);
+assert.equal(summarizeImprovement(improvementFor(linkedEntries, before)).change, 0);
+assert.equal(syncCompletedDiagnosis(linkedEntries, {...repeated, answers:{}}), false);
+const anotherScope = {...before, scope:'별도 사업소', attempt:'a'.repeat(32)};
+syncCompletedDiagnosis(linkedEntries, anotherScope);
+assert.equal(improvementFor(linkedEntries, anotherScope).recent, null);
+assert.notEqual(improvementScopeKey(anotherScope), improvementScopeKey(before));
+assert.equal(improvementFor(linkedEntries, before).recent.attempt, repeated.attempt);
+assert.doesNotThrow(() => validate({schema:'safety-notes-next/v1', entries:linkedEntries}));
+console.log('PASS: automatically linked diagnosis, same-attempt editing, scoped comparison and backup');

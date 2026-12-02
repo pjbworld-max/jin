@@ -7,7 +7,7 @@ import universityMark from '../assets/donga-university.png';
 import programMark from '../assets/donga-dadem.png';
 import {assess, assessmentKey, decodeAssessment} from '../../lib/assessment.mjs';
 import {caseNeedsFollowUp, caseProgress, listCases} from '../../lib/cases.mjs';
-import {decodeImprovement, emptyImprovement, improvementKey, summarizeImprovement} from '../../lib/improvement.mjs';
+import {emptyImprovement, improvementFor, summarizeImprovement} from '../../lib/improvement.mjs';
 import {readRecords} from '../../lib/records.mjs';
 import {ScoreLevelBadge, ScoreLevelScale} from '../assessment/score-level';
 
@@ -36,7 +36,7 @@ function nextStep(diagnosis, pending, dueSoon, today, progress, hasCases) {
   }
   if (diagnosis?.total != null) {
     return {title:'진단 결과에서 개선할 일 고르기', detail:'먼저 확인할 핵심 문항과 전체 조치를 확인하세요.',
-      label:'결과와 할 일 보기', href:'/assessment/#assessment-results'};
+      label:'개선 체크리스트 열기', href:'/improvement/'};
   }
   if (progress.baseline !== null) {
     return {title:'같은 범위로 재진단하기', detail:'첫 진단과 달라진 점을 확인하세요.', label:'재진단 시작', href:'/assessment/#restart'};
@@ -55,8 +55,9 @@ export default function Resume() {
     setCases(listCases(entries));
     const now = new Date();
     setDates({today:dayInKorea.format(now), week:dayInKorea.format(new Date(now.getTime() + 7 * 86400000))});
-    setDiagnosis(assess(decodeAssessment(entries[assessmentKey])));
-    setPlan(decodeImprovement(entries[improvementKey]));
+    const current = decodeAssessment(entries[assessmentKey]);
+    setDiagnosis(assess(current));
+    setPlan(improvementFor(entries, current));
   }, []);
   const progress = summarizeImprovement(plan);
   const latest = cases[0];
@@ -69,7 +70,7 @@ export default function Resume() {
   const assessmentHref = started ? '/assessment/#resume' : '/assessment/';
   const steps = [
     { title:'자가진단', description:'점검 범위를 고르고 문항에 답하세요.', href:assessmentHref },
-    { title:'개선할 일 정하기', description:'결과에서 필요한 조치를 골라 저장하세요.', href:started ? '/assessment/#assessment-results' : assessmentHref },
+    { title:'개선할 일 정하기', description:'진단에 맞는 체크리스트를 확인하세요.', href:started ? '/improvement/' : assessmentHref },
     { title:'조치 실행·효과 확인', description:'실행한 조치와 현장에서 달라진 점을 남기세요.', href:latest ? `/workspace/?case=${latest.id}` : '/workspace/' },
     { title:'재진단·점수 비교', description:progress.recent !== null
       ? `첫 진단 ${progress.baseline}점 → 재진단 ${progress.recent}점`

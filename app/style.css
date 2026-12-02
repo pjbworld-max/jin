@@ -624,6 +624,25 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .basis-scope summary{font-weight:750;cursor:pointer;min-height:32px}
 .basis-domain li p,.question-basis p{margin:.25rem 0}
 .basis-domain li{margin-bottom:.7rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.diagnosis-next-step{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px;margin:10px 0;background:var(--mint-soft);border-radius:10px}
+.diagnosis-next-step .cta{margin:0}
+.diagnosis-next-step>span{font-size:.87rem;color:var(--muted)}
+.improvement-score-heading{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.improvement-score-heading h2{border:0;margin:0;padding:0}
+.improvement-score-heading p{margin:3px 0;color:var(--muted)}
+.improvement-score-history{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.improvement-score-history div{background:var(--blue-soft);border-radius:7px;padding:5px 10px;display:flex;gap:6px}
+.improvement-score-history dd{margin:0;font-weight:750}
+.quick-improvement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;list-style:none}
+.quick-improvement-list>li{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fbfe}
+.quick-improvement-list header{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:.84rem}
+.quick-improvement-list header strong{color:var(--green)}
+.quick-improvement-list>li>p{margin:.35rem 0 .5rem}
+.quick-improvement h3 small{color:var(--muted);font-size:.8em;font-weight:650}
+.quick-improvement-list button{min-height:44px}
+.checklist-notice:not([hidden]){padding:6px 10px;border-radius:7px;background:var(--mint-soft)}
+.improvement-details>summary{font-weight:750;cursor:pointer}
+@media(max-width:680px){.quick-improvement-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.basis-rule-list{grid-template-columns:minmax(0,1fr)}}
 .compass-score-panel .score-level-scale li{padding-inline:5px;word-break:keep-all}
 @media(max-width:760px){

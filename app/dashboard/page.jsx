@@ -8,7 +8,7 @@ import catalog from '../../content/catalog.json';
 import { empty, readRecords, validate, writeRecords } from '../../lib/records.mjs';
 import { assess, assessmentKey, decodeAssessment } from '../../lib/assessment.mjs';
 import { caseProgress, listCases } from '../../lib/cases.mjs';
-import { decodeImprovement, improvementKey, summarizeImprovement } from '../../lib/improvement.mjs';
+import { improvementFor, summarizeImprovement } from '../../lib/improvement.mjs';
 import { additionalFruitClaims, mergeFruitClaims, rewardsKey } from '../../lib/rewards.mjs';
 import RewardCard from '../reward-card';
 
@@ -59,7 +59,7 @@ export default function Dashboard() {
   const current = decodeAssessment(data.entries[assessmentKey]);
   const diagnosis = assess(current);
   const hasAnswers = diagnosis.rows.some(row => row.answered);
-  const comparison = summarizeImprovement(decodeImprovement(data.entries[improvementKey]));
+  const comparison = summarizeImprovement(improvementFor(data.entries, current));
   const cases = listCases(data.entries);
   const incomingIds = incoming ? Object.keys(incoming.entries) : [];
   const newCount = incomingIds.filter(id => !Object.hasOwn(data.entries, id)).length;
