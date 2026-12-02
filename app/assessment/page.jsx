@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import FollowUp, { PriorityChecks } from './follow-up';
+import { BasisLink, QuestionBasis } from '../basis-links';
 import ScoreStatus from './score-status';
 import SafetyGuide from './safety-guide';
 import { caseKey, caseNeedsFollowUp, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
@@ -214,6 +215,7 @@ export default function Assessment() {
       {restartError && <p role="alert">{restartError}</p>}
     </section>}
     {!restart && view === 'scope' && <section className="paper diagnosis-card" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>무엇을 점검할까요?</h2>
+      <p className="basis-inline"><BasisLink section="questions">왜 범위마다 18문항인가요?</BasisLink> · <BasisLink section="question-map">문항별 근거 보기</BasisLink></p>
       <fieldset className="assessment-fieldset" disabled={!ready}>
         <legend className="visually-hidden">점검 범위</legend>
         <div className="assessment-choices diagnosis-scopes">
@@ -284,6 +286,7 @@ export default function Assessment() {
             </fieldset>
             {selected === '2' && !hasEvidence && <p className="assessment-hint">근거 없이 다음으로 넘어가면 결과에서 ‘근거 확인 필요’로 표시합니다.</p>}
           </details>}
+          <QuestionBasis template={record.template} id={id} />
           <details className="assessment-guide"><summary>질문이 헷갈려요</summary><p>{check}</p>
             {example && <p><strong>가상 예시</strong> · {example}</p>}
           </details>
@@ -316,7 +319,7 @@ export default function Assessment() {
       <ScoreStatus result={result} openQuestion={openQuestion} />
       {status.includes('안전 열매') && <p className="fruit-earned" role="status">{status}</p>}
       {result.total !== null && record.scope.trim() && <Link href="/improvement/#diagnosis-comparison">비교할 점수로 등록하기 →</Link>}
-      <FollowUp items={followUpItems} savedCases={savedCases} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
+      <FollowUp items={followUpItems} template={record.template} savedCases={savedCases} scope={record.scope.trim()} ready={ready} addCase={addCase} notice={followUpNotice}
         openQuestion={openQuestion} chooseScope={() => open('scope')} />
       {!followUpItems.length && result.total === null && <p>응답을 선택하면 보완할 항목과 확인할 근거가 여기에 나타납니다.</p>}
       {!followUpItems.length && result.total === 100 && <p>이번 진단의 모든 문항에서 실행과 근거를 확인했습니다. 점수와 문항별 응답에서 기록을 다시 볼 수 있습니다.</p>}
@@ -339,7 +342,7 @@ export default function Assessment() {
       <p role="status">{copyStatus}</p>
       <details open={copyStatus.startsWith('자동 복사') || undefined}><summary>결과 텍스트 보기</summary><textarea className="assessment-report" aria-label="진단 결과 텍스트" readOnly value={report} /></details>
       </details>
-      <p className="assessment-hint">5장 안전관리시스템 개념을 바탕으로 한 자체 점검입니다.</p>
+      <p className="assessment-hint"><BasisLink section="question-map">전체 문항과 서브노트 대조표</BasisLink></p>
     </section>}
   </main>;
 }

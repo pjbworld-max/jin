@@ -22,6 +22,7 @@ export default function Research() {
       <h2 id="research-examples-title">연구 설계 예시</h2>
       <h3>직무재해분석(JHA)을 활용한 안전교육 연구</h3>
       <p>현장 구성원마다 어떤 안전교육이 필요하다고 보는지 비교하는 Q방법론 예시입니다. 연구 질문과 면담 문항을 작성해 볼 수 있습니다.</p>
+      <p className="basis-inline">연구 주제의 교재 근거 · <Link href="/chapters/12/#summary-topic-10">12장 직무재해분석</Link> · <Link href="/chapters/13/#summary-topic-5">13장 교육 요구 사항 평가</Link></p>
       <Link href="/research/q-jha/">직무재해분석 연구 설계 예시 보기 <span aria-hidden="true">→</span></Link>
     </section>
   </main>;

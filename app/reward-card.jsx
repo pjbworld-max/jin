@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { readRecords } from '../lib/records.mjs';
 import { fruitBalance, fruitKinds } from '../lib/rewards.mjs';
+import { BasisLink } from './basis-links';
 
 export default function RewardCard({ entries }) {
   const [localEntries, setLocalEntries] = useState(null);
@@ -26,6 +27,7 @@ export default function RewardCard({ entries }) {
       <strong>{label}</strong> <span>+{points}개</span><small>{note}</small>
     </li>)}</ul>
     <p className="fruit-note">현재 브라우저에 저장되는 활동 보상입니다. 안전진단 점수는 별도로 표시됩니다.</p>
+    <p className="basis-inline"><BasisLink section="app">안전 열매 운영 기준</BasisLink></p>
     {!entries && <Link href="/dashboard/#safety-fruit">내 기록에서 보기 →</Link>}
   </section>;
 }

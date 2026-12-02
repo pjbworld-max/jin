@@ -12,6 +12,7 @@ import {caseProgress, listCases} from '../../lib/cases.mjs';
 import {fieldMeasure} from '../../lib/follow-up.mjs';
 import {fruitNotice, recordFruits} from '../../lib/rewards.mjs';
 import DiagnosisChanges from './diagnosis-changes';
+import { BasisLink, NoteReference } from '../basis-links';
 
 function ActionTiming({ name, item, onChange }) {
   const horizon = actionHorizons.find(option => option.id === item.horizon);
@@ -108,6 +109,7 @@ export default function Improvement() {
     <IllustratedHeader theme="checklist"><p>안전나침반</p><h1>개선 목표와 체크리스트</h1>
       <p>첫 진단을 기준으로 목표를 세우고, 현장에서 확인한 조치와 재진단 결과를 남겨 보세요.</p></IllustratedHeader>
     <section className="paper" id="diagnosis-comparison"><h2>내 진단 점수의 변화</h2>
+      <p className="basis-inline"><BasisLink section="recheck">목표 점수·조치 기간·재진단의 설계 근거</BasisLink></p>
       <div className="comparison-current">
         <div className="current-level-card"><span>현재 수준 점수</span>
           <strong>{currentResult.total !== null ? `${currentResult.total}/100` : current.scope.trim() ? '평가 중' : '진단 전'}</strong>
@@ -171,6 +173,7 @@ export default function Improvement() {
       </ul>
     </section>}
     <section className="paper" id="improvement-checklist"><h2>개선 체크리스트</h2>
+      <p className="basis-inline"><NoteReference reference="plan" /> · <NoteReference reference="action" /></p>
       <p role="status" className={checklistNotice.includes('안전 열매') ? 'fruit-earned' : undefined} hidden={!checklistNotice}>{checklistNotice}</p>
       {ready && !plan.baseline && <p>자가진단 결과를 기준 점수로 저장하면 점검 범위에 맞는 체크리스트가 표시됩니다. <a href="#diagnosis-comparison">기준 점수 확인하기</a></p>}
       {plan.baseline && <>

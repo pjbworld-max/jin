@@ -14,8 +14,26 @@ import {filterSafetyNews, mergeSafetyNews, newsTopics, officialNewsSources, safe
 import {loadSafetyNews, newsFeeds, parseSafetyFeed} from '../lib/safety-news-feed.mjs';
 import {safetyNewsDate} from '../lib/safety-news-date.mjs';
 import {figureId, prepareNotebook} from '../lib/notebook-media.mjs';
+import {basisReferences, basisRules, questionBasis} from '../content/assessment-basis.mjs';
 
 const content = file => JSON.parse(readFileSync(new URL(`../content/${file}`, import.meta.url), 'utf8'));
+
+for (const {id:template} of [...assessmentTemplates, {id:''}]) {
+  const questions = assessmentDomains({template}).flatMap(domain =>
+    domain.items.map((_, index) => questionBasis(template, `${domain.id}-${index}`)));
+  assert.equal(questions.length, 18);
+  assert.equal(new Set(questions.map(item => item.reason)).size, 18);
+  assert.ok(questions.every(({reason,reference}) => reason.length > 15 && Object.hasOwn(basisReferences, reference)));
+}
+for (const [, , references] of basisRules) {
+  assert.ok(references.every(reference => Object.hasOwn(basisReferences, reference)));
+}
+for (const [chapter, anchor] of Object.values(basisReferences)) {
+  const sections = content(`chapter-${chapter}.json`).sections;
+  assert.ok(sections.some(section => section.id === anchor
+    || section.blocks.some(block => block.html?.includes(`id="${anchor}"`))), `Missing basis anchor ${chapter}#${anchor}`);
+}
+console.log('PASS: basis references for all 108 questions, existing common form and app rules');
 const catalog = content('catalog.json');
 const rewardEntries = {};
 const rewardToday = new Date('2026-11-28T14:59:00Z');

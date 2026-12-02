@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import IllustratedHeader from '../illustrated-header';
+import { BasisLink } from '../basis-links';
 import { useEffect, useState } from 'react';
 import catalog from '../../content/catalog.json';
 import { empty, readRecords, validate, writeRecords } from '../../lib/records.mjs';
@@ -68,6 +69,7 @@ export default function Dashboard() {
       <p>작성하던 진단을 이어가거나, 저장한 개선과제와 학습 메모를 다시 열 수 있습니다.</p>
     </IllustratedHeader>
     <p className="records-local">기록은 지금 사용하는 브라우저에 자동으로 저장됩니다. <a href="#transfer-records">다른 기기로 기록 옮기기</a></p>
+    <p className="basis-inline"><BasisLink section="records">기록과 자료 관리의 근거</BasisLink></p>
     <RewardCard entries={data.entries} />
     <section className="paper"><h2>내 안전진단</h2>
       {ready && (hasAnswers ? <>

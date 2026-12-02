@@ -8,6 +8,7 @@ import { assessmentKey, assessmentTemplateLabel, decodeAssessment } from '../../
 import { readRecords } from '../../lib/records.mjs';
 import { safetyNewsDate, safetyNewsTime } from '../../lib/safety-news-date.mjs';
 import IllustratedHeader from '../illustrated-header';
+import { BasisLink } from '../basis-links';
 
 const refreshMs = 30 * 60 * 1000;
 
@@ -156,6 +157,7 @@ export default function SafetyNews() {
     </section>
     <section className="paper news-more">
       <h2>새로 올라온 자료 더 보기</h2>
+      <p className="basis-inline"><BasisLink section="news">안전소식 출처를 확인하는 기준</BasisLink></p>
       <p>기관별 게시판의 새 글을 바로 확인할 수 있습니다. 관련 뉴스 검색에는 선택한 주제의 공용 검색어를 사용합니다.</p>
       <ul>{officialNewsSources.map(({name, href}) =>
         <li key={href}><a href={href} target="_blank" rel="noreferrer">{name} <span aria-hidden="true">↗</span></a></li>)}

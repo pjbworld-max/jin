@@ -1,4 +1,5 @@
 import { assessmentScoreLevel, assessmentScoreLevels } from '../../lib/assessment.mjs';
+import { BasisLink } from '../basis-links';
 
 export function ScoreLevelBadge({ score }) {
   const level = assessmentScoreLevel(score);
@@ -21,5 +22,6 @@ export function ScoreLevelScale({ score, compact = false }) {
       </li>)}
     </ol>
     <small>{compact ? '앱의 자가진단 기준 · 공식 위기경보 및 안전관리등급과 별개' : '앱 내부의 개선 기준입니다. 공식 재난 위기경보와 안전관리등급은 별도 기준을 따릅니다.'}</small>
+    <p className="score-basis-link"><BasisLink section="levels">점수와 단계의 근거</BasisLink></p>
   </div>;
 }

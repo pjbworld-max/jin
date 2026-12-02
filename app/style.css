@@ -609,6 +609,22 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .compass-score-panel .score-level-guide{margin-top:9px;padding:8px 0 0;border-top:1px solid #ccdee6;border-radius:0;background:transparent}
 .compass-score-panel .score-level-guide-title{margin:0 0 5px;font-size:.87rem}
 .compass-score-panel .score-level-guide>small{display:block;font-size:.75rem;line-height:1.45;word-break:keep-all}
+.score-basis-link{margin:.25rem 0 0;font-size:.8rem;line-height:1.4}
+.basis-inline,.basis-source{color:var(--muted);font-size:.88rem}
+.basis-page h1{margin:0}
+.basis-page nav,.basis-references{display:flex;flex-wrap:wrap;gap:5px 16px;margin:10px 0}
+.basis-references{padding:0;list-style:none}
+.basis-rule-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.basis-rule-list>section,.basis-scope{border:1px solid var(--line);background:#f7fbfe;border-radius:9px;padding:12px}
+.basis-rule-list h3{margin:0}
+.basis-rule-list dl{margin:.5rem 0}
+.basis-rule-list dt{font-weight:750;color:var(--green)}
+.basis-rule-list dd{margin:0 0 .6rem}
+.basis-scope{margin-top:9px}
+.basis-scope summary{font-weight:750;cursor:pointer;min-height:32px}
+.basis-domain li p,.question-basis p{margin:.25rem 0}
+.basis-domain li{margin-bottom:.7rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+@media(max-width:720px){.basis-rule-list{grid-template-columns:minmax(0,1fr)}}
 .compass-score-panel .score-level-scale li{padding-inline:5px;word-break:keep-all}
 @media(max-width:760px){
   .compass-hero{grid-template-areas:"intro" "start" "score";grid-template-columns:minmax(0,1fr);gap:12px}

@@ -9,6 +9,7 @@ import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisCont
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 import QuickCase from './quick-case';
 import SavedCases from './saved-cases';
+import { BasisLink } from '../basis-links';
 
 const caseExamples = [
   {title:'시설 점검 후속조치 누락', description:'점검에서 발견한 문제를 누가 처리할지 정해지지 않았어요.'},
@@ -131,6 +132,7 @@ export default function Workspace() {
     </IllustratedHeader>
     <section className="paper"><h2>어떤 문제를 개선할까요?</h2>
       <p>현장에서 겪은 문제와 비슷한 예시를 고르거나 제목을 직접 입력하세요.</p>
+      <p className="basis-inline"><BasisLink section="actions">개선과제 작성의 교재 근거</BasisLink></p>
       <form onSubmit={create}>
         <fieldset className="assessment-fieldset" disabled={!ready}>
           <legend>현장 문제 예시</legend>

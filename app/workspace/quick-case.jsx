@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { caseProgress, caseReport, hasVerification, verificationChoices } from '../../lib/cases.mjs';
 import { fieldMeasure, followUpStudy, followUpVisual } from '../../lib/follow-up.mjs';
 import { caseWorkGuide } from '../../lib/follow-up-examples.mjs';
+import { QuestionBasis } from '../basis-links';
 
 function ActionGuide({ guide, isEvidence }) {
   if (!guide) return null;
@@ -50,7 +51,8 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
       <p className="quick-case-next">{values.action || '확인하거나 실행할 일을 적어 주세요.'}</p>
       <p className="quick-case-schedule"><strong>담당 역할</strong> {values.owner || '미정'} <strong>확인 예정일</strong> {values.due || '미정'}</p>
       <ActionGuide guide={guide} isEvidence={isEvidence} />
-      {study && <details className="diagnosis-extra"><summary>이 조치의 근거 · 관련 서브노트</summary>
+      <QuestionBasis template={record.template} id={record.focus} action />
+      {study && <details className="diagnosis-extra"><summary>관련 개념과 그림·표</summary>
         <p>{study[0]}</p><Link href={`/chapters/${study[3]}/#${study[4]}`}>제{study[3]}장 서브노트 보기</Link>
         {visual && <p><Link href={`/chapters/${visual[0]}/#${visual[1]}`}>{visual[2]} 보기</Link></p>}
       </details>}
