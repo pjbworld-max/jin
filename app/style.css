@@ -142,10 +142,10 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 .menu-hero .illustrated-header-copy p{font-size:.9rem;line-height:1.5;margin-bottom:4px}
 .menu-hero .illustrated-header-copy p:last-child{margin-bottom:0}
 .menu-hero .header-scene{aspect-ratio:1.5;border-radius:9px;box-shadow:none}
-.menu-hero--guide{grid-template-columns:minmax(0,1fr) clamp(126px,22vw,180px)}
+.menu-hero--guide{grid-template-columns:minmax(0,1fr) clamp(136px,24vw,210px)}
 @media(max-width:480px){
   .menu-hero{min-height:96px}
-  .menu-hero--guide{grid-template-columns:minmax(0,1fr) 110px}
+  .menu-hero--guide{grid-template-columns:minmax(0,1fr) clamp(116px,35vw,156px)}
 }
 .cta,button{display:inline-block;border:1px solid var(--green);background:#e2f5f3;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}.cta{margin-top:10px}
 .catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;list-style:none;padding:0}
@@ -550,9 +550,11 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .diagnosis-steps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;font-size:.85rem}
 .diagnosis-steps li{padding:4px 8px;border-radius:6px;background:#ffffff16;color:#edf8ff}
 .diagnosis-steps [aria-current=step]{background:var(--sun);color:#322403;font-weight:800}
-.safety-guide{display:block;width:100%;max-width:254px;justify-self:end}
+.safety-guide-panel{min-width:0;align-self:center;padding:0 3px 5px;border:1px solid #bcf6eb60;border-radius:10px;background:#0b364b5c;text-align:center}
+.safety-guide{display:block;width:100%;height:auto}
+.safety-guide-caption{display:block;color:#fff;font-size:.83rem;font-weight:750;line-height:1.35;font-variant-numeric:tabular-nums}
 .safety-guide-worker{transition:transform .32s ease-in-out}
-.safety-guide-cell{fill:#164356;stroke:#8db9c1;stroke-width:1}
+.safety-guide-cell{fill:#153d51;stroke:#a6d8e0;stroke-width:1.35}
 .safety-guide-cell[data-answered]{fill:#8de6cf;stroke:#8de6cf}
 .safety-guide-cell[data-current]{fill:#ffdb73;stroke:#fff1bd;stroke-width:1.5}
 .safety-guide[data-stage="questions"] .safety-guide-leg{transform-origin:0 84px;animation:guide-walk .32s ease-in-out}

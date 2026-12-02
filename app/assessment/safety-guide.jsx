@@ -13,13 +13,12 @@ export default function SafetyGuide({ stage, questionIndex, responses, complete 
     celebrating ? `${count}/${count}문항 평가 완료` :
     stage === 'result' ? '중간 결과 확인' : `${active + 1} / ${count}번 문항`;
 
-  return <svg className="safety-guide" data-stage={stage} viewBox="0 0 256 156"
+  return <div className="safety-guide-panel">
+    <svg className="safety-guide" data-stage={stage} viewBox="0 0 256 136"
     aria-hidden="true" focusable="false">
-    <rect x="4" y="6" width="248" height="144" rx="18" fill="#d6fff2" fillOpacity=".07" stroke="#bcf6eb" strokeOpacity=".22" />
     {responses.map((answered, index) => <rect className="safety-guide-cell" key={index}
       x={trackStart + index * cellWidth + 1} y="115" width={cellWidth - 2} height="13" rx="2"
       data-current={index === active || undefined} data-answered={answered || undefined} />)}
-    <text x="128" y="142" textAnchor="middle" fill="#e0f8f5" fontSize="11" fontWeight="700">{caption}</text>
     <g className="safety-guide-worker" style={{transform:`translateX(${position}px)`}}
       data-celebrating={celebrating || undefined}>
       <g key={active} className="safety-guide-stride">
@@ -50,5 +49,7 @@ export default function SafetyGuide({ stage, questionIndex, responses, complete 
         fill="none" stroke="#ffdb73" strokeWidth="2" strokeLinecap="round" />}
       </g>
     </g>
-  </svg>;
+    </svg>
+    <span className="safety-guide-caption">{caption}</span>
+  </div>;
 }
