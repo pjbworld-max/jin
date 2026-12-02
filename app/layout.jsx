@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import universityMark from './assets/donga-university.png';
+import programMark from './assets/donga-dadem.png';
 import './style.css';
 
 export const metadata = {
@@ -14,10 +16,19 @@ export const viewport = { themeColor: '#102b48' };
 
 export default function Layout({ children }) {
   return <html lang="ko"><body><header className="bar">
-    <Link href="/" className="brand">
-      <Image src="/brand/safety-compass.svg" alt="" width={34} height={34} unoptimized />
-      <span>안전나침반</span>
-    </Link>
+    <div className="bar-identity">
+      <Link href="/" className="brand">
+        <Image src="/brand/safety-compass.svg" alt="" width={34} height={34} unoptimized />
+        <span>안전나침반</span>
+      </Link>
+      <div className="bar-affiliation">
+        <div className="bar-affiliation-marks" aria-hidden="true">
+          <Image src={universityMark} alt="" sizes="32px" />
+          <Image src={programMark} alt="" sizes="32px" />
+        </div>
+        <p><span>동아대학교 대학원</span><strong>재난관리학과</strong></p>
+      </div>
+    </div>
     <nav aria-label="주 메뉴"><a href="/assessment/">진단 시작</a><Link href="/improvement/">개선 체크리스트</Link><Link href="/workspace/">개선과제</Link><Link href="/library/">자료실</Link><Link href="/dashboard/">내 기록</Link><Link href="/research/">연구실</Link><Link href="/safety-news/">안전소식·사례</Link></nav>
     <Link href="/feedback/" className="bar-feedback">의견 보내기</Link>
   </header>{children}</body></html>;
