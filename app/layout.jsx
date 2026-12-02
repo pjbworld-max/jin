@@ -18,7 +18,7 @@ export default function Layout({ children }) {
       <Image src="/brand/safety-compass.svg" alt="" width={34} height={34} unoptimized />
       <span>안전나침반</span>
     </Link>
-    <nav aria-label="주 메뉴"><Link href="/assessment/">자가진단</Link><Link href="/improvement/">개선 체크리스트</Link><Link href="/workspace/">개선과제</Link><Link href="/library/">자료실</Link><Link href="/dashboard/">내 기록</Link><Link href="/research/">연구실</Link><Link href="/safety-news/">안전소식·사례</Link></nav>
+    <nav aria-label="주 메뉴"><a href="/assessment/">진단 시작</a><Link href="/improvement/">개선 체크리스트</Link><Link href="/workspace/">개선과제</Link><Link href="/library/">자료실</Link><Link href="/dashboard/">내 기록</Link><Link href="/research/">연구실</Link><Link href="/safety-news/">안전소식·사례</Link></nav>
     <Link href="/feedback/" className="bar-feedback">의견 보내기</Link>
   </header>{children}</body></html>;
 }

@@ -42,7 +42,7 @@ function nextStep(diagnosis, pending, dueSoon, today, progress, hasCases) {
     return {title:'같은 범위로 재진단하기', detail:'첫 진단과 달라진 점을 확인하세요.', label:'재진단 시작', href:'/assessment/#restart'};
   }
   return {title:'점검할 업무부터 골라보세요', detail:'시설 점검, 설비 정비, 비상대응·훈련 등 내 업무에 맞는 문항을 엽니다.',
-    label:'내 일터 진단하기', href:'/assessment/'};
+    label:'진단 시작', href:'/assessment/'};
 }
 
 export default function Resume() {
@@ -90,6 +90,7 @@ export default function Resume() {
         <section className="compass-next" aria-labelledby="compass-next-title">
           <span>지금 할 일</span><h2 id="compass-next-title">{next.title}</h2><p>{next.detail}</p>
           <div className="actions"><Link className="compass-primary" href={next.href}>{next.label}</Link>
+            {next.href !== '/assessment/' && <Link className="compass-secondary" href="/assessment/">진단 시작</Link>}
             {next.href !== '/assessment/#restart' && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
           </div>
         </section>
