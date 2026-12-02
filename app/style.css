@@ -443,11 +443,12 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .compass-next>span{color:#ffdc74;font-size:.8rem;font-weight:750}
 .compass-next h2{margin:1px 0;font-size:clamp(1rem,2vw,1.27rem);line-height:1.35;color:#fff;word-break:keep-all}
 .compass-next p{margin:3px 0 8px;color:#e1f3fa;font-size:.87rem;line-height:1.5;word-break:keep-all}
-.compass-marks{--seal-size:30px;display:inline-flex;align-items:center;gap:7px;max-width:100%;margin-top:12px;padding:5px 8px;border:1px solid #ffffff26;border-radius:7px;background:#0b142b;color:#fff}
-.compass-marks img{display:block;width:var(--seal-size);height:var(--seal-size);padding:2px;border-radius:50%;background:#f7faff;object-fit:contain;flex:none}
-.compass-affiliation{display:grid;gap:1px;line-height:1.25;word-break:keep-all}
-.compass-affiliation span{font-size:.71rem;color:#c6d5e9}
-.compass-affiliation strong{font-size:.88rem;font-weight:800}
+.home-affiliation{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:20px;padding:16px 2px 0;border-top:1px solid var(--line)}
+.home-affiliation-marks{display:flex;gap:6px}
+.home-affiliation-marks img{display:block;width:42px;height:42px;object-fit:contain;border-radius:50%;background:#fff}
+.home-affiliation p{display:grid;gap:2px;margin:0;line-height:1.3;word-break:keep-all}
+.home-affiliation span{color:var(--muted);font-size:.76rem}
+.home-affiliation strong{font-size:.91rem}
 .compass-visual{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1}
 .compass-orbit,.compass-orbit i{position:absolute;border-radius:50%;inset:0;border:1px solid #b8d7dd}
 .compass-orbit i:nth-child(1){inset:10%;border-style:dashed}

@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {useEffect, useState} from 'react';
-import universityMark from '../assets/donga-university.png';
-import programMark from '../assets/donga-dadem.png';
 import {assess, assessmentKey, decodeAssessment} from '../../lib/assessment.mjs';
 import {caseNeedsFollowUp, caseProgress, listCases} from '../../lib/cases.mjs';
 import {emptyImprovement, improvementFor, summarizeImprovement} from '../../lib/improvement.mjs';
@@ -94,14 +92,6 @@ export default function Resume() {
             {next.href !== '/assessment/#restart' && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
           </div>
         </section>
-        <div className="compass-marks">
-          <Image src={universityMark} alt="" sizes="30px" />
-          <Image src={programMark} alt="" sizes="30px" />
-          <div className="compass-affiliation">
-            <span>동아대학교 대학원</span>
-            <strong>재난관리학과</strong>
-          </div>
-        </div>
       </div>
       <div className="compass-score-panel">
         <div className="compass-score">
