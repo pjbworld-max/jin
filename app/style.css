@@ -573,6 +573,16 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .diagnosis-scopes,.diagnosis-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .diagnosis-scopes button,.diagnosis-answers button{min-height:48px;word-break:keep-all}
 .diagnosis-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;margin-top:15px}
+.diagnosis-question-nav{justify-content:space-between;background:var(--paper);padding:8px 0}
+.diagnosis-review-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:8px 0 12px;padding:10px 12px;background:var(--blue-soft);border-radius:9px}
+.diagnosis-review-status>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px}
+.diagnosis-review-status span{color:var(--muted)}
+.assessment-defer .assessment-hint{margin-bottom:0}
+.checklist-kind-count{display:flex;flex-wrap:wrap;gap:6px}
+.checklist-kind-count strong{padding:4px 9px;border-radius:6px;background:var(--mint-soft);color:var(--green)}
+.checklist-kind-count strong+strong{background:var(--amber-soft);color:var(--amber)}
+.quick-improvement-list .actions .cta{margin-top:0}
+@media(max-width:640px){.diagnosis-question-nav{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--line);padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 .diagnosis-primary{background:var(--green);color:#fff;font-weight:800;min-height:46px}
 .diagnosis-secondary{background:transparent;color:var(--green);border:0;text-decoration:underline;text-underline-offset:.2em;padding:7px 6px;min-height:40px}
 .diagnosis-extra{font-size:.91rem;color:var(--muted)}

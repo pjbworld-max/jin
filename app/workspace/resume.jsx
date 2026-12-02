@@ -88,9 +88,9 @@ export default function Resume() {
         <section className="compass-next" aria-labelledby="compass-next-title">
           <span>지금 할 일</span><h2 id="compass-next-title">{next.title}</h2><p>{next.detail}</p>
           <div className="actions">
-            <Link className="compass-primary" href="/assessment/">진단 시작</Link>
-            {next.href !== '/assessment/' && <Link className="compass-secondary" href={next.href}>{next.label}</Link>}
-            {next.href !== '/assessment/#restart' && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
+            <Link className={next.href === '/assessment/' ? 'compass-primary' : 'compass-secondary'} href="/assessment/">진단 시작</Link>
+            {next.href !== '/assessment/' && <Link className="compass-primary" href={next.href}>{next.label}</Link>}
+            {started && next.href !== '/assessment/#restart' && <Link className="compass-secondary" href="/assessment/#restart">다시 진단하기</Link>}
           </div>
         </section>
       </div>

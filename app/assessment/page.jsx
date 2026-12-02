@@ -29,6 +29,7 @@ export default function Assessment() {
   const [cases, setCases] = useState([]);
   const [view, setView] = useState('scope');
   const [questionIndex, setQuestionIndex] = useState(0);
+  const [reviewQueue, setReviewQueue] = useState([]);
   const [restart, setRestart] = useState(false);
   const [restartError, setRestartError] = useState('');
   useEffect(() => {
@@ -53,7 +54,8 @@ export default function Assessment() {
     setReady(true);
   }, []);
 
-  function open(target, index = 0) {
+  function open(target, index = 0, queue = []) {
+    setReviewQueue(queue);
     setQuestionIndex(index);
     setView(target);
     window.history.replaceState(null, '', target === 'result' ? '#assessment-results' : window.location.pathname);
@@ -186,6 +188,11 @@ export default function Assessment() {
     const index = questions.findIndex(item => item.id === id);
     if (index >= 0) open('questions', index);
   }
+  function reviewPending(queue) {
+    const index = questions.findIndex(item => item.id === queue[0]);
+    if (index >= 0) open('questions', index, queue);
+    else open('result');
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(report);
@@ -279,7 +286,11 @@ export default function Assessment() {
         const memo = record.evidence[id] || '';
         const hasEvidence = checks.length > 0 || Boolean(memo.trim());
         const state = selected === '2' && !hasEvidence ? 'waiting' : responseStates[selected] || 'empty';
+        const reviewing = reviewQueue.length > 0;
+        const last = reviewing ? reviewQueue.length === 1 : questionIndex === result.size - 1;
+        const advance = () => reviewing ? reviewPending(reviewQueue.slice(1)) : last ? open('result') : open('questions',questionIndex+1);
         return <div className="diagnosis-question" key={id} data-state={state}>
+          {reviewing && <p className="assessment-hint">확인할 문항 {reviewQueue.length}개 남음</p>}
           <h2 id="assessment-step" tabIndex={-1}>{question}</h2>
           <fieldset className="assessment-fieldset" disabled={!ready} aria-labelledby="assessment-step">
             <div className="assessment-choices assessment-ratings diagnosis-answers">
@@ -296,7 +307,10 @@ export default function Assessment() {
                 }})}/><span>{label}</span>
               </label>)}
             </fieldset>
-            {selected === '2' && !hasEvidence && <p className="assessment-hint">근거 없이 다음으로 넘어가면 결과에서 ‘근거 확인 필요’로 표시합니다.</p>}
+            {selected === '2' && !hasEvidence && <div className="assessment-defer">
+              <p className="assessment-hint">지금 자료가 없으면 답변을 남겨 두고 나중에 근거를 확인할 수 있어요.</p>
+              <button type="button" className="diagnosis-secondary" onClick={advance}>근거는 나중에 확인</button>
+            </div>}
           </details>}
           <QuestionBasis template={record.template} id={id} />
           <details className="assessment-guide"><summary>질문이 헷갈려요</summary><p>{check}</p>
@@ -309,13 +323,12 @@ export default function Assessment() {
                 onChange={e => update({...record,evidence:{...record.evidence,[id]:e.target.value}})}/>
             </label>
           </details>}
-          <div className="diagnosis-actions">
-            <button className="diagnosis-primary" disabled={!selected}
-              onClick={() => questionIndex === result.size - 1 ? open('result') : open('questions',questionIndex+1)}>
-              {questionIndex === result.size - 1 ? '결과와 할 일 보기' : '다음 문항'}
+          <div className="diagnosis-actions diagnosis-question-nav">
+            <button className="diagnosis-secondary" onClick={() => reviewing ? open('result') : questionIndex === 0 ? open('scope') : open('questions',questionIndex-1)}>
+              {reviewing ? '결과로 돌아가기' : questionIndex === 0 ? '범위 선택으로' : '이전 문항'}
             </button>
-            <button className="diagnosis-secondary" onClick={() => questionIndex === 0 ? open('scope') : open('questions',questionIndex-1)}>
-              {questionIndex === 0 ? '범위 선택으로' : '이전 문항'}
+            <button className="diagnosis-primary" disabled={!selected} onClick={advance}>
+              {last ? '결과와 할 일 보기' : reviewing ? '다음 확인 문항' : '다음 문항'}
             </button>
           </div>
         </div>;
@@ -326,7 +339,13 @@ export default function Assessment() {
       </div>
     </section>}
     {!restart && view === 'result' && <section className="paper diagnosis-card" id="assessment-results" aria-labelledby="assessment-step"><h2 id="assessment-step" tabIndex={-1}>결과와 할 일</h2>
-      <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'} · {answered}/{result.size}문항 응답</p>
+      <p className="diagnosis-result-scope">{record.scope || '점검 범위 미선택'}</p>
+      <div className="diagnosis-review-status">
+        <div><strong>{answered}/{result.size}문항 응답</strong>
+          <span>{result.pending.length ? `${result.pending.length}개 확인 필요` : '평가 완료'}</span></div>
+        {result.pending.length > 0 && record.scope.trim() && <button type="button" className="diagnosis-primary"
+          onClick={() => reviewPending(result.pending.map(item => item.id))}>확인 필요한 {result.pending.length}개만 보기</button>}
+      </div>
       <ScoreStatus result={result} openQuestion={openQuestion} />
       {record.scope.trim() && answered > 0 && <div className="diagnosis-next-step">
         <Link className="cta" href="/improvement/">개선 체크리스트 열기 <span aria-hidden="true">→</span></Link>
@@ -342,7 +361,6 @@ export default function Assessment() {
       {!followUpItems.length && result.total === null && <p>응답을 선택하면 보완할 항목과 확인할 근거가 여기에 나타납니다.</p>}
       {!followUpItems.length && result.total === 100 && <p>이번 진단의 모든 문항에서 실행과 근거를 확인했습니다. 점수와 문항별 응답에서 기록을 다시 볼 수 있습니다.</p>}
       <div className="diagnosis-actions">
-        {nextUnanswered >= 0 && <button className="diagnosis-secondary" onClick={() => open(record.scope.trim() ? 'questions' : 'scope',nextUnanswered)}>남은 문항 이어서 답하기</button>}
         <button className="diagnosis-secondary" onClick={() => open('scope')}>점검 범위 변경</button>
       </div>
       <details className="diagnosis-extra"><summary>점수와 문항별 응답 보기</summary>

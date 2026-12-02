@@ -18,6 +18,8 @@ export default function QuickChecklist({ items, scope, template, cases, saveActi
   const remainingCases = activeCases.filter(record => !items.some(item => item.id === record.focus && item.kind === record.kind));
   return <section className="paper quick-improvement" id="improvement-checklist">
     <h2>이번 진단에서 할 일</h2>
+    {items.length > 0 && <p className="checklist-kind-count"><strong>현장 조치 {items.filter(item => item.kind === 'action').length}개</strong>
+      <strong>근거 확인 {items.filter(item => item.kind === 'evidence').length}개</strong></p>}
     {items.length > 0 && <div className="task-filters" role="group" aria-label="체크리스트 상태로 보기">
       {[['all','전체'], ['work','할 일'], ['verify','후속 확인'], ['done','확인 완료']].map(([id,label]) =>
         <button type="button" key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -38,8 +40,8 @@ export default function QuickChecklist({ items, scope, template, cases, saveActi
           <p><strong>{item.action}</strong></p>
           <div className="actions">
             {!saved && <button type="button" onClick={() => saveAction(item, false)}>시작하기</button>}
-            {!saved?.actionDone && <button type="button" onClick={() => saveAction(item, true)}>{doneLabel}</button>}
-            {saved && <Link href={`/workspace/?case=${saved.id}`}>
+            {!saved?.actionDone && <button className="diagnosis-primary" type="button" onClick={() => saveAction(item, true)}>{doneLabel}</button>}
+            {saved && <Link className={stage === 'verify' ? 'cta' : undefined} href={`/workspace/?case=${saved.id}`}>
               {stage === 'verify' ? '후속 확인 열기' : '과제 상세 보기'}
             </Link>}
           </div>
