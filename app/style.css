@@ -649,7 +649,6 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .quick-improvement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;list-style:none}
 .quick-improvement-list>li{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fbfe}
 .quick-improvement-list header{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:.84rem}
-.quick-improvement-list header strong{color:var(--green)}
 .quick-improvement-list>li>p{margin:.35rem 0 .5rem}
 .quick-improvement h3 small{color:var(--muted);font-size:.8em;font-weight:650}
 .quick-improvement-list button{min-height:44px}
@@ -670,9 +669,22 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .score-pending li>span{display:block;font-size:.83rem;font-weight:750;color:var(--amber)}
 .score-pending button{text-align:start;padding-inline:0}
 .records-local{padding:10px 14px;border-radius:8px;background:var(--blue-soft)}
-.records-local a{display:inline-block;margin-inline-start:6px;font-weight:700}
 .my-records .case-list small{display:block;color:var(--muted)}
 .my-records .case-list:empty{display:none}
+.record-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.record-shortcuts a{display:inline-flex;align-items:center;min-height:44px;padding:5px 10px;border:1px solid var(--line);background:white;border-radius:8px;font-weight:700;text-decoration:none}
+.record-shortcuts a:hover{text-decoration:underline}
+.record-score{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:var(--muted)}
+.record-score>strong{font-size:1.7rem;line-height:1.2;color:var(--ink)}
+.record-score>strong small{font-size:.85rem}
+.research-feature{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 16px;background:var(--blue-soft)}
+.research-feature h2,.research-feature p,.research-feature .cta{padding-bottom:0;margin:0;border-bottom:0}
+.research-feature .basis-inline{flex-basis:100%}
+.research-search{max-width:26rem}
+.research-topic-list>li{padding:0}
+.research-topic-list a{display:grid;gap:2px;width:100%;padding:9px 12px;text-decoration:none}
+.research-topic-list a:hover strong{text-decoration:underline}
+.research-topic-list span{font-size:.84rem;color:var(--muted)}
 
 /* Diagnosis, follow-up and meeting summary */
 .priority-checks{padding:14px 16px;margin:12px 0;border:1px solid #f2c88e;border-inline-start:5px solid #b35b11;border-radius:10px;background:#fff6e5}

@@ -1,16 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import IllustratedHeader from '../illustrated-header';
 import { BasisLink } from '../basis-links';
 import { useEffect, useState } from 'react';
 import catalog from '../../content/catalog.json';
 import { empty, readRecords, validate, writeRecords } from '../../lib/records.mjs';
 import { assess, assessmentKey, decodeAssessment } from '../../lib/assessment.mjs';
-import { caseProgress, listCases } from '../../lib/cases.mjs';
+import { listCases } from '../../lib/cases.mjs';
 import { improvementFor, summarizeImprovement } from '../../lib/improvement.mjs';
 import { additionalFruitClaims, mergeFruitClaims, rewardsKey } from '../../lib/rewards.mjs';
 import RewardCard from '../reward-card';
+import CaseStatus, { taskStage } from '../workspace/case-status';
+import { ScoreLevelBadge } from '../assessment/score-level';
 
 export default function Dashboard() {
   const [data, setData] = useState(empty);
@@ -61,22 +62,28 @@ export default function Dashboard() {
   const hasAnswers = diagnosis.rows.some(row => row.answered);
   const comparison = summarizeImprovement(improvementFor(data.entries, current));
   const cases = listCases(data.entries);
+  const pendingCases = cases.filter(record => taskStage(record) !== 'done');
+  const recentCases = [...pendingCases, ...cases.filter(record => taskStage(record) === 'done')].slice(0, 3);
+  const noteCount = notes.reduce((sum, [,count]) => sum + count, 0);
   const incomingIds = incoming ? Object.keys(incoming.entries) : [];
   const newCount = incomingIds.filter(id => !Object.hasOwn(data.entries, id)).length;
   const newFruitClaims = incoming ? additionalFruitClaims(data.entries[rewardsKey], incoming.entries[rewardsKey]).length : 0;
   return <main className="shell my-records">
-    <IllustratedHeader theme="records"><h1>내 기록</h1>
-      <p>작성하던 진단을 이어가거나, 저장한 개선과제와 학습 메모를 다시 열 수 있습니다.</p>
-    </IllustratedHeader>
-    <p className="records-local">기록은 지금 사용하는 브라우저에 자동으로 저장됩니다. <a href="#transfer-records">다른 기기로 기록 옮기기</a></p>
-    <p className="basis-inline"><BasisLink section="records">기록과 자료 관리의 근거</BasisLink></p>
-    <RewardCard entries={data.entries} />
-    <section className="paper"><h2>내 안전진단</h2>
+    <header className="task-page-heading"><h1>내 기록</h1>
+      <p>진단과 과제, 학습 메모를 이어서 볼 수 있습니다.</p>
+    </header>
+    <nav className="record-shortcuts" aria-label="내 기록 바로가기">
+      <a href="#record-diagnosis">안전진단</a><a href="#record-actions">개선과제{ready && ` ${cases.length}건`}</a>
+      <a href="#record-notes">학습 메모{ready && ` ${noteCount}개`}</a><a href="#transfer-records">파일 보관·옮기기</a>
+    </nav>
+    <section className="paper" id="record-diagnosis"><h2>내 안전진단</h2>
       {ready && (hasAnswers ? <>
         {current.scope && <p><strong>{current.scope}</strong></p>}
-        <p>{diagnosis.assessed}/{diagnosis.size}문항 평가됨
-          {diagnosis.total !== null ? ` · 종합 점수 ${diagnosis.total}/100`
-            : diagnosis.scoredOnly !== null ? ` · 참고 점수 ${diagnosis.scoredOnly}/100` : ''}</p>
+        <div className="record-score">
+          {(diagnosis.total ?? diagnosis.scoredOnly) !== null && <strong>{diagnosis.total ?? diagnosis.scoredOnly}<small> / 100</small></strong>}
+          <ScoreLevelBadge score={diagnosis.total} />
+          <span>{diagnosis.assessed}/{diagnosis.size}문항 평가{diagnosis.total === null && diagnosis.scoredOnly !== null && ' · 참고 점수'}</span>
+        </div>
       </> : <p>아직 답한 진단 문항이 없습니다.</p>)}
       {comparison.baseline !== null && <p>저장한 기준 점수 <strong>{comparison.baseline}점</strong>
         {comparison.recent !== null && ` · 재진단 ${comparison.recent}점`}</p>}
@@ -86,23 +93,24 @@ export default function Dashboard() {
         <Link href="/improvement/">점수 변화 보기</Link>
       </div>
     </section>
-    <section className="paper"><h2>저장한 개선과제</h2>
-      {ready && !cases.length && <p>자가진단 결과에서 할 일을 저장하면 여기에 나타납니다.</p>}
-      <ul className="case-list">{cases.map(record => <li key={record.id}>
+    <section className="paper" id="record-actions"><h2>저장한 개선과제</h2>
+      {ready && (cases.length > 0 ? <p>진행·확인 필요 {pendingCases.length}건 · 확인 완료 {cases.length - pendingCases.length}건</p>
+        : <p>개선 체크리스트에서 조치를 시작하면 여기에 나타납니다.</p>)}
+      <ul className="case-list">{recentCases.map(record => <li key={record.id}>
         <div><Link href={`/workspace/?case=${record.id}`}>{record.values.action?.trim() || record.scope}</Link>
           {record.values.action?.trim() && <small>{record.scope}</small>}</div>
-        <span>{caseProgress(record).status}</span>
+        <CaseStatus record={record} />
       </li>)}</ul>
-      <Link href="/workspace/">개선과제 열기</Link>
+      <Link href="/workspace/#saved-cases">개선과제 목록 열기</Link>
     </section>
-    <section className="paper"><h2>학습 메모</h2>
+    <section className="paper" id="record-notes"><h2>학습 메모</h2>
       {ready && !notes.length && <p>서브노트에 답안이나 실습 기록을 쓰면 해당 장이 여기에 표시됩니다.</p>}
       {notes.length > 0 && <ul className="case-list">{notes.map(([ch,count]) =>
         <li key={ch.id}><Link href={`/chapters/${ch.id}/`}>제{ch.id}장 {ch.title}</Link><span>{count}개</span></li>)}</ul>}
       <Link href="/library/">서브노트 찾기</Link>
     </section>
     <section className="paper" id="transfer-records"><h2>기록 파일로 보관·옮기기</h2>
-      <p>휴대폰이나 다른 브라우저에서도 이어서 하려면, 이곳에서 기록을 파일로 내려받아 옮긴 뒤 안전나침반에서 다시 가져오세요.</p>
+      <p className="records-local">기록은 현재 브라우저에 저장됩니다. 다른 기기에서 이어서 하려면 파일을 내려받은 뒤 그 기기에서 가져오세요.</p>
       <div className="record-transfer">
         <div><h3>1. 이 기기에서 파일로 저장</h3>
           <p>자가진단, 비교 점수, 개선과제, 학습·연구 기록을 한 파일로 보관합니다.</p>
@@ -123,6 +131,8 @@ export default function Dashboard() {
           <button className="diagnosis-secondary" onClick={() => {setIncoming(null); setMessage('');}}>닫기</button>
         </div>
       </div>}
+      <p className="basis-inline"><BasisLink section="records">기록과 자료 관리의 근거</BasisLink></p>
     </section>
+    <RewardCard entries={data.entries} />
   </main>;
 }

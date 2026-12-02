@@ -56,6 +56,7 @@ export default function Improvement() {
   const [target, setTarget] = useState('');
   const [notice, setNotice] = useState('');
   const [checklistNotice, setChecklistNotice] = useState('');
+  const [showChanges, setShowChanges] = useState(false);
   const result = summarizeImprovement(plan);
   const hasCurrentInput = Boolean(current.scope.trim() && hasAssessmentInput(current));
   const visibleDiagnosis = hasCurrentInput ? current : plan.recent ?? plan.baseline ?? current;
@@ -87,6 +88,7 @@ export default function Improvement() {
     setPlan(plan);
     setTarget(plan.target ?? '');
     setCases(listCases(pending.entries).filter(record => record.focus));
+    setShowChanges(window.location.hash === '#diagnosis-changes');
     setReady(true);
   }, []);
 
@@ -166,7 +168,7 @@ export default function Improvement() {
         {hasCurrentInput && score.total === null && <Link className="cta" href={`/assessment/#question-${score.pending[0].id}`}>남은 평가 이어하기</Link>}
         {hasChecklist && current.scope.trim() && <Link href="/assessment/#assessment-results">진단 응답 보기</Link>}
         {hasChecklist && score.total !== null && current.scope.trim() && <Link href="/assessment/#restart">같은 범위로 다시 진단</Link>}
-        <BasisLink section="recheck">점수·재진단 근거</BasisLink>
+        {hasChecklist && <a href="#improvement-checklist">이번 진단에서 할 일 {items.length}개 ↓</a>}
       </div>
       <p role="status" hidden={!notice}>{notice}</p>
     </section>
@@ -199,7 +201,10 @@ export default function Improvement() {
         </article>;
       })}</div>
     </details>}
-    {plan.recent && <section className="paper"><DiagnosisChanges baseline={plan.baseline} recent={plan.recent} canOpenQuestion={current.scope.trim() === scope} /></section>}
+    {plan.recent && <details className="paper improvement-details" id="diagnosis-changes" open={showChanges} onToggle={event => setShowChanges(event.currentTarget.open)}><summary>재진단 문항별 변화 보기</summary>
+      <DiagnosisChanges baseline={plan.baseline} recent={plan.recent} canOpenQuestion={current.scope.trim() === scope} />
+    </details>}
+    <p className="basis-inline"><BasisLink section="recheck">점수·재진단 근거</BasisLink></p>
     <p><Link href="/workspace/#saved-cases">과제 상세·회의 요약</Link> · <Link href="/dashboard/">내 기록 보기</Link></p>
   </main>;
 }

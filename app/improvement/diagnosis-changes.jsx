@@ -6,7 +6,7 @@ export default function DiagnosisChanges({ baseline, recent, canOpenQuestion }) 
   if (!items.length) return null;
   const changed = items.filter(item => item.change || item.evidenceChanged);
   const outstanding = items.filter(item => item.needsWork);
-  return <section className="diagnosis-changes" id="diagnosis-changes" aria-labelledby="diagnosis-changes-title">
+  return <section className="diagnosis-changes" aria-labelledby="diagnosis-changes-title">
     <h3 id="diagnosis-changes-title">재진단에서 달라진 문항</h3>
     <ul className="diagnosis-change-counts">
       <li>개선 <strong>{changed.filter(item => item.change > 0).length}개</strong></li>
