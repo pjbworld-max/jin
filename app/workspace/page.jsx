@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import IllustratedHeader from '../illustrated-header';
 import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
 import { useEffect, useState } from 'react';
 import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
@@ -9,6 +8,7 @@ import { caseKey, caseProgress, caseReport, caseSteps, decodeCase, diagnosisCont
 import { readRecords, saveRecord } from '../../lib/records.mjs';
 import QuickCase from './quick-case';
 import SavedCases from './saved-cases';
+import CaseStatus from './case-status';
 import { BasisLink } from '../basis-links';
 
 const caseExamples = [
@@ -16,6 +16,7 @@ const caseExamples = [
   {title:'비상훈련 연락 누락', description:'훈련 중 일부 부서가 상황을 전달받았는지 확인되지 않았어요.'},
   {title:'정비 후 복구 확인 누락', description:'정비는 끝났지만 설비의 복구 상태를 확인한 기록이 없어요.'},
 ];
+const stepLabels = ['문제 파악', '조치 계획', '효과 확인'];
 
 function sourceLabel(source, record) {
   return (record ? assessmentDomains(record) : domains).find(domain => domain.id === source)?.name;
@@ -63,6 +64,7 @@ export default function Workspace() {
     setStep(nextIncompleteStep(record));
     setShowReport(false);
     setNotice('');
+    requestAnimationFrame(() => document.getElementById('task-detail-title')?.focus());
   }
 
   function create(event) {
@@ -113,6 +115,7 @@ export default function Workspace() {
     setLaunchSource('');
     setRequestedScope('');
     setTitleMode('');
+    requestAnimationFrame(() => document.getElementById('saved-cases-title')?.focus());
   }
 
   async function copyReport() {
@@ -126,11 +129,11 @@ export default function Workspace() {
   }
 
   if (!active) return <main className="shell">
-    <IllustratedHeader theme="work"><h1>개선과제 작업공간</h1>
-      <p>진단에서 저장한 과제를 이어서 진행하거나, 현장에서 발견한 문제를 새 사례로 기록하세요.</p>
+    <header className="task-page-heading"><h1>개선과제</h1>
       {sourceLabel(launchSource) && <p>안전진단에서 선택한 영역 · {sourceLabel(launchSource)}</p>}
-    </IllustratedHeader>
-    <section className="paper"><h2>어떤 문제를 개선할까요?</h2>
+    </header>
+    <SavedCases cases={cases} ready={ready} openCase={openCase} />
+    <details className="paper new-task" open={launchSource ? true : undefined}><summary>새 개선과제 만들기</summary>
       <p>현장에서 겪은 문제와 비슷한 예시를 고르거나 제목을 직접 입력하세요.</p>
       <p className="basis-inline"><BasisLink section="actions">개선과제 작성의 교재 근거</BasisLink></p>
       <form onSubmit={create}>
@@ -153,8 +156,7 @@ export default function Workspace() {
         <button className="diagnosis-primary" disabled={!ready || !(titleMode === 'custom' ? requestedScope.trim() : titleMode)}>개선 기록 시작하기</button>
       </form>
       <p role="status">{notice}</p>
-    </section>
-    <SavedCases cases={cases} ready={ready} openCase={openCase} />
+    </details>
   </main>;
 
   if (active.focus) return <QuickCase record={active} area={sourceLabel(active.source, active)} update={update} showCases={showCases} notice={notice} />;
@@ -162,9 +164,13 @@ export default function Workspace() {
   const current = caseSteps[step];
   const progress = caseProgress(active);
   return <main className="shell">
-    <IllustratedHeader theme="work"><p>개선과제 · {progress.status}</p><h1>{active.scope}</h1>
+    <section className="paper task-summary">
+      <button type="button" className="diagnosis-secondary" onClick={showCases}>← 과제 목록</button>
+      <CaseStatus record={active} /><h1 id="task-detail-title" tabIndex={-1}>{active.scope}</h1>
+      {active.values.action && <p><strong>개선 조치</strong> · {active.values.action}</p>}
+      <p className="task-meta"><span>담당 {active.values.owner?.trim() || '미정'}</span><span>확인 {active.values.due || '미정'}</span></p>
       {sourceLabel(active.source, active) && <p>안전진단에서 선택한 영역 · {sourceLabel(active.source, active)}</p>}
-      <button onClick={showCases}>사례 목록</button></IllustratedHeader>
+    </section>
     {active.context && <details className="paper"><summary>사례를 시작할 때의 안전진단 근거</summary>
       <p>진단 기준일 {active.context.date || '미입력'}</p>
       <ul>{active.context.items.map(item => <li key={item.question}>
@@ -173,7 +179,7 @@ export default function Workspace() {
     </details>}
     <nav aria-label="개선과제 단계" className="case-steps">{caseSteps.map((item, index) =>
       <button key={item.id} aria-current={index === step ? 'step' : undefined} onClick={() => setStep(index)}>
-        {item.chapter}장 {item.title} <small>{progress.steps[index].answered}/{progress.steps[index].size} 작성</small>
+        {index + 1}. {stepLabels[index]} <small>{progress.steps[index].answered}/{progress.steps[index].size} 작성</small>
       </button>)}</nav>
     <section className="paper"><h2>{current.title}</h2>
       <details className="case-guide"><summary>관련 서브노트 참고 · 제{current.chapter}장</summary>

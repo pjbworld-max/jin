@@ -3,6 +3,7 @@ import { caseProgress, caseReport, hasVerification, verificationChoices } from '
 import { fieldMeasure, followUpStudy, followUpVisual } from '../../lib/follow-up.mjs';
 import { caseWorkGuide } from '../../lib/follow-up-examples.mjs';
 import { QuestionBasis } from '../basis-links';
+import CaseStatus, { taskStage } from './case-status';
 
 function ActionGuide({ guide, isEvidence }) {
   if (!guide) return null;
@@ -23,7 +24,8 @@ function ActionGuide({ guide, isEvidence }) {
 
 export default function QuickCase({ record, area, update, showCases, notice }) {
   const { values, actionDone } = record;
-  const { status, complete } = caseProgress(record);
+  const { complete } = caseProgress(record);
+  const stage = taskStage(record);
   const isEvidence = record.kind === 'evidence';
   const item = record.context?.items[Number(record.focus.split('-')[1])];
   const guide = caseWorkGuide(record);
@@ -36,26 +38,25 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
     (values[`${key}Count`] || values[`${key}Total`]) && !measure[key]);
 
   return <main className="shell">
-    <header className="hero">
-      <p>{isEvidence ? '근거 확인 과제' : '개선과제'} · {status}</p>
-      <h1>{isEvidence ? '확인할 일' : '저장한 개선 조치'}</h1>
+    <section className="paper task-summary">
+      <button type="button" className="diagnosis-secondary" onClick={showCases}>← 과제 목록</button>
+      <CaseStatus record={record} />
+      <h1 id="task-detail-title" tabIndex={-1}>{values.action?.trim() || (isEvidence ? '확인할 일' : '저장한 개선 조치')}</h1>
       <p>{record.scope} · {area}</p>
-      <div className="actions"><button type="button" onClick={showCases}>과제 목록</button>
-        <Link className="cta" href="/assessment/#assessment-results">진단 결과로 돌아가기</Link></div>
-    </header>
-    <section className="paper diagnosis-card"><h2>{isEvidence ? '1. 자료나 현장 살피기' : '1. 현장에서 실행하기'}</h2>
-      {item && <div className="quick-case-origin">
-        <p><strong>관련 문항</strong> · {item.question}</p>
-        <p><strong>진단 응답</strong> · {item.rating}{item.evidence && ` / 내가 남긴 근거 · ${item.evidence}`}</p>
-      </div>}
-      <p className="quick-case-next">{values.action || '확인하거나 실행할 일을 적어 주세요.'}</p>
-      <p className="quick-case-schedule"><strong>담당 역할</strong> {values.owner || '미정'} <strong>확인 예정일</strong> {values.due || '미정'}</p>
-      <ActionGuide guide={guide} isEvidence={isEvidence} />
-      <QuestionBasis template={record.template} id={record.focus} action />
-      {study && <details className="diagnosis-extra"><summary>관련 개념과 그림·표</summary>
-        <p>{study[0]}</p><Link href={`/chapters/${study[3]}/#${study[4]}`}>제{study[3]}장 서브노트 보기</Link>
-        {visual && <p><Link href={`/chapters/${visual[0]}/#${visual[1]}`}>{visual[2]} 보기</Link></p>}
-      </details>}
+      <p className="task-meta"><span>담당 {values.owner?.trim() || '미정'}</span><span>확인 {values.due || '미정'}</span></p>
+      <div className="task-next">
+        <strong>다음 행동</strong>
+        {stage === 'work' ? <label className="check-control"><input type="checkbox" checked={false}
+          disabled={!values.action?.trim()} onChange={e => update('actionDone', e.target.checked)} />
+          {isEvidence ? '자료나 현장을 살펴봤어요' : '조치를 실행했어요'}</label>
+          : <a href="#task-verification">{stage === 'done' ? '기록한 결과 보기' : '후속 확인 결과 기록하기'}</a>}
+      </div>
+      <p role="status" className="task-save" hidden={!notice}>{notice}</p>
+    </section>
+    <section className="paper task-edit">
+      <h2>실행 기록</h2>
+      {stage !== 'work' && <label className="check-control"><input type="checkbox" checked
+        onChange={e => update('actionDone', e.target.checked)} />{isEvidence ? '자료나 현장을 살펴봤어요' : '조치를 실행했어요'}</label>}
       <details className="diagnosis-extra"><summary>내용 수정 · 담당자와 날짜 추가</summary>
       <label className="note">{isEvidence ? '확인 방법' : '해볼 조치'}
         <textarea rows={2} maxLength={1200} value={values.action || ''} onChange={e => update('action',e.target.value)} />
@@ -70,10 +71,8 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
           <textarea rows={2} maxLength={1200} value={values.executionNote || ''} onChange={e => update('executionNote', e.target.value)} />
         </label>
       </details>
-      <label className="check-control"><input type="checkbox" checked={Boolean(actionDone && values.action?.trim())}
-        disabled={!values.action?.trim()} onChange={e => update('actionDone', e.target.checked)} />{isEvidence ? '자료 또는 현장을 살펴봤습니다' : '조치를 실행했습니다'}</label>
     </section>
-    {actionDone && values.action?.trim() && <section className="paper diagnosis-card"><h2>2. {isEvidence ? '확인 결과 기록' : '조치 효과 확인'}</h2>
+    {actionDone && values.action?.trim() && <section className="paper diagnosis-card" id="task-verification"><h2>{isEvidence ? '확인 결과' : '조치 효과 확인'}</h2>
       <p>{guide?.verify || values.check}</p>
       <fieldset className="assessment-fieldset assessment-evidence">
         <legend>무엇으로 다시 확인했나요?</legend>
@@ -128,6 +127,19 @@ export default function QuickCase({ record, area, update, showCases, notice }) {
         <textarea className="assessment-report" aria-label="개선과제 기록 텍스트" readOnly value={caseReport(record, area)} />
       </details>
     </section>}
-    <p role="status">{notice}</p>
+    <details className="paper task-reference">
+      <summary>이 과제의 근거와 현장 예시</summary>
+      {item && <div className="quick-case-origin">
+        <p><strong>관련 문항</strong> · {item.question}</p>
+        <p><strong>진단 응답</strong> · {item.rating}{item.evidence && ` / 내가 남긴 근거 · ${item.evidence}`}</p>
+      </div>}
+      <ActionGuide guide={guide} isEvidence={isEvidence} />
+      <QuestionBasis template={record.template} id={record.focus} action />
+      {study && <details className="diagnosis-extra"><summary>관련 개념과 그림·표</summary>
+        <p>{study[0]}</p><Link href={`/chapters/${study[3]}/#${study[4]}`}>제{study[3]}장 서브노트 보기</Link>
+        {visual && <p><Link href={`/chapters/${visual[0]}/#${visual[1]}`}>{visual[2]} 보기</Link></p>}
+      </details>}
+      <p><Link href="/assessment/#assessment-results">진단 결과 보기</Link></p>
+    </details>
   </main>;
 }
