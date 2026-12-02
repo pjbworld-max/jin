@@ -10,7 +10,7 @@ export default function QuickChecklist({ items, scope, template, cases, saveActi
   ];
   const remainingCases = activeCases.filter(record => !items.some(item => item.id === record.focus && item.kind === record.kind));
   return <section className="paper quick-improvement" id="improvement-checklist">
-    <h2>개선 체크리스트</h2>
+    <h2>이번 진단에서 할 일</h2>
     <p>진단에서 확인된 할 일 <strong>{items.length}개</strong> · 현장에서 진행한 상태를 선택하면 자동 저장됩니다.</p>
     <p className="checklist-notice" role="status" hidden={!notice}>{notice}</p>
     {!items.length && <p>현재 응답에서 제안된 개선 또는 근거 확인 항목이 없습니다.</p>}
