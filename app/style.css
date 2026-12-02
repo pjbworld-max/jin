@@ -13,11 +13,12 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
 .bar-identity{grid-area:brand;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
 .bar .brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#102b48}
 .brand img{border-radius:8px;display:block;flex:none}
-.bar-affiliation{display:flex;align-items:center;gap:6px;padding-inline-start:12px;border-inline-start:1px solid var(--line)}
+.bar-affiliation{display:flex;align-items:center;gap:6px;padding-inline-start:12px;border-inline-start:1px solid var(--line);color:var(--ink);text-decoration:none}
+.bar-affiliation:hover strong{color:var(--green);text-decoration:underline}
 .bar-affiliation-marks{display:flex;gap:4px;flex:none}
 .bar-affiliation-marks img{display:block;width:32px;height:32px;object-fit:contain;border-radius:50%}
-.bar-affiliation p{display:grid;gap:1px;margin:0;line-height:1.25;white-space:nowrap}
-.bar-affiliation span{color:var(--muted);font-size:.7rem}
+.bar-affiliation-name{display:grid;gap:1px;line-height:1.25;white-space:nowrap}
+.bar-affiliation-name>span{color:var(--muted);font-size:.7rem}
 .bar-affiliation strong{font-size:.8rem}
 .bar-feedback{grid-area:feedback;justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border:1px solid #96beb2;border-radius:8px;background:#e5f5ef;color:#12564c;font-size:.9rem;font-weight:750;text-decoration:none;white-space:nowrap}
 .bar-feedback:hover{background:#d2eee3;text-decoration:underline}
