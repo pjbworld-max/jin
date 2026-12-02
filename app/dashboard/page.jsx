@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import { BasisLink } from '../basis-links';
 import { useEffect, useState } from 'react';
 import catalog from '../../content/catalog.json';
@@ -69,9 +70,9 @@ export default function Dashboard() {
   const newCount = incomingIds.filter(id => !Object.hasOwn(data.entries, id)).length;
   const newFruitClaims = incoming ? additionalFruitClaims(data.entries[rewardsKey], incoming.entries[rewardsKey]).length : 0;
   return <main className="shell my-records">
-    <header className="task-page-heading"><h1>내 기록</h1>
+    <IllustratedHeader theme="records"><h1>내 기록</h1>
       <p>진단과 과제, 학습 메모를 이어서 볼 수 있습니다.</p>
-    </header>
+    </IllustratedHeader>
     <nav className="record-shortcuts" aria-label="내 기록 바로가기">
       <a href="#record-diagnosis">안전진단</a><a href="#record-actions">개선과제{ready && ` ${cases.length}건`}</a>
       <a href="#record-notes">학습 메모{ready && ` ${noteCount}개`}</a><a href="#transfer-records">파일 보관·옮기기</a>

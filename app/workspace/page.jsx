@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import { fruitNotice, recordFruits } from '../../lib/rewards.mjs';
 import { useEffect, useState } from 'react';
 import { assessmentDomains, assessmentKey, decodeAssessment, domains } from '../../lib/assessment.mjs';
@@ -129,9 +130,9 @@ export default function Workspace() {
   }
 
   if (!active) return <main className="shell">
-    <header className="task-page-heading"><h1>개선과제</h1>
+    <IllustratedHeader theme="work"><h1>개선과제</h1>
       {sourceLabel(launchSource) && <p>안전진단에서 선택한 영역 · {sourceLabel(launchSource)}</p>}
-    </header>
+    </IllustratedHeader>
     <SavedCases cases={cases} ready={ready} openCase={openCase} />
     <details className="paper new-task" open={launchSource ? true : undefined}><summary>새 개선과제 만들기</summary>
       <p>현장에서 겪은 문제와 비슷한 예시를 고르거나 제목을 직접 입력하세요.</p>

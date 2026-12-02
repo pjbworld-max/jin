@@ -6,6 +6,7 @@ import FollowUp, { PriorityChecks } from './follow-up';
 import { BasisLink, QuestionBasis } from '../basis-links';
 import ScoreStatus from './score-status';
 import SafetyGuide from './safety-guide';
+import IllustratedHeader from '../illustrated-header';
 import { caseKey, caseNeedsFollowUp, listCases, makeFollowUpCase } from '../../lib/cases.mjs';
 import { followUps, priorityChecks } from '../../lib/follow-up.mjs';
 import { assess, assessmentDraftKey, assessmentKey, assessmentTemplateLabel, assessmentTemplates, blankAssessment, decodeAssessment, hasAssessmentInput, reportText, restartAssessment } from '../../lib/assessment.mjs';
@@ -203,18 +204,15 @@ export default function Assessment() {
   }
 
   return <main className="shell assessment-screen">
-    <header className="hero diagnosis-hero">
-      <div className="diagnosis-hero-copy">
-        <h1>우리 일터 안전진단</h1>
-        <p>일터를 점검하고, 결과에서 필요한 개선 조치를 확인하세요.</p>
-        <ol className="diagnosis-steps" aria-label="진단 순서">
+    <IllustratedHeader visual={<SafetyGuide stage={restart ? 'scope' : view} questionIndex={questionIndex}
+        responses={questions.map(({id}) => Boolean(record.answers[id]))} complete={result.total !== null} />}
+      steps={<ol className="diagnosis-steps" aria-label="진단 순서">
           {[['scope','범위 선택'],['questions','문항 답변'],['result','결과와 할 일']].map(([id,label],i) =>
             <li key={id} aria-current={view === id ? 'step' : undefined}>{i + 1}. {label}</li>)}
-        </ol>
-      </div>
-      <SafetyGuide stage={restart ? 'scope' : view} questionIndex={questionIndex}
-        responses={questions.map(({id}) => Boolean(record.answers[id]))} complete={result.total !== null} />
-    </header>
+        </ol>}>
+      <h1>우리 일터 안전진단</h1>
+      <p>일터를 점검하고, 결과에서 필요한 개선 조치를 확인하세요.</p>
+    </IllustratedHeader>
     {!restart && ready && hasAssessmentInput(record) && <div className="diagnosis-card">
       <button type="button" className="diagnosis-secondary" onClick={() => setRestart(true)}>현재 진단 다시 시작</button>
     </div>}

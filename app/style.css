@@ -136,6 +136,17 @@ a{color:var(--green);text-underline-offset:.2em}button,input,textarea{font:inher
   .illustrated-header-copy p{font-size:.9rem;line-height:1.5}
   .header-scene{aspect-ratio:2.35}
 }
+.menu-hero{grid-template-columns:minmax(0,1fr) clamp(82px,18vw,154px);min-height:120px;gap:12px clamp(12px,3vw,28px);padding:clamp(13px,2.2vw,22px);border-radius:16px}
+.menu-hero h1{font-size:clamp(1.4rem,3.4vw,2.15rem);margin:0 0 5px}
+.menu-hero h1:last-child{margin-bottom:0}
+.menu-hero .illustrated-header-copy p{font-size:.9rem;line-height:1.5;margin-bottom:4px}
+.menu-hero .illustrated-header-copy p:last-child{margin-bottom:0}
+.menu-hero .header-scene{aspect-ratio:1.5;border-radius:9px;box-shadow:none}
+.menu-hero--guide{grid-template-columns:minmax(0,1fr) clamp(126px,22vw,180px)}
+@media(max-width:480px){
+  .menu-hero{min-height:96px}
+  .menu-hero--guide{grid-template-columns:minmax(0,1fr) 110px}
+}
 .cta,button{display:inline-block;border:1px solid var(--green);background:#e2f5f3;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}.cta{margin-top:10px}
 .catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;list-style:none;padding:0}
 .catalog a{display:block;background:white;border:1px solid var(--line);border-radius:12px;text-decoration:none;padding:16px;height:100%}.catalog span{display:block;color:var(--muted);font-size:.84rem}
@@ -535,14 +546,10 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 
 /* Guided diagnosis and follow-up */
 .visually-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.diagnosis-hero,.diagnosis-card{max-width:760px;margin-inline:auto}
-.diagnosis-hero{padding:clamp(18px,4vw,34px);border-radius:16px}
-.diagnosis-hero h1{font-size:clamp(1.55rem,4vw,2.45rem);margin-bottom:4px}
-.diagnosis-steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:14px 0 0;padding:0;font-size:.85rem}
+.diagnosis-card{max-width:760px;margin-inline:auto}
+.diagnosis-steps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;font-size:.85rem}
 .diagnosis-steps li{padding:4px 8px;border-radius:6px;background:#ffffff16;color:#edf8ff}
 .diagnosis-steps [aria-current=step]{background:var(--sun);color:#322403;font-weight:800}
-.diagnosis-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,254px);gap:14px;align-items:center}
-.diagnosis-hero-copy p{word-break:keep-all}
 .safety-guide{display:block;width:100%;max-width:254px;justify-self:end}
 .safety-guide-worker{transition:transform .32s ease-in-out}
 .safety-guide-cell{fill:#164356;stroke:#8db9c1;stroke-width:1}
@@ -555,10 +562,6 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 @keyframes guide-walk{0%,100%{transform:rotate(0)}25%{transform:rotate(17deg)}75%{transform:rotate(-17deg)}}
 @keyframes guide-bob{50%{transform:translateY(-3px)}}
 @keyframes guide-spark{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:640px){
-  .diagnosis-hero{grid-template-columns:minmax(0,1fr);gap:6px}
-  .safety-guide{max-width:232px;justify-self:start}
-}
 @media(prefers-reduced-motion:reduce){
   .safety-guide-worker{transition:none}
   .safety-guide :is(.safety-guide-leg,.safety-guide-body,.safety-guide-spark){animation:none!important}
@@ -637,9 +640,6 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .diagnosis-next-step{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px;margin:10px 0;background:var(--mint-soft);border-radius:10px}
 .diagnosis-next-step .cta{margin:0}
 .diagnosis-next-step>span{font-size:.87rem;color:var(--muted)}
-.improvement-intro{padding:0 2px}
-.improvement-intro h1{font-size:clamp(1.55rem,4vw,2rem);margin:0}
-.improvement-intro p{margin:.25rem 0 .75rem;color:var(--muted)}
 .improvement-score-heading{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
 .improvement-score-heading h2{border:0;margin:0;padding:0}
 .improvement-score-heading p{margin:3px 0;color:var(--muted)}
@@ -705,7 +705,7 @@ table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}td,th{
 .diagnosis-basis dd,.meeting-sheet dd{margin:0;overflow-wrap:anywhere}
 .saved-cases-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .saved-cases-heading h2{margin:0}
-.task-page-heading h1,.task-summary h1{margin:0;font-size:clamp(1.4rem,3.4vw,2rem);word-break:keep-all}
+.task-summary h1{margin:0;font-size:clamp(1.4rem,3.4vw,2rem);word-break:keep-all}
 .task-summary h1{margin-top:8px}
 .task-summary .diagnosis-secondary{margin-right:10px}
 .task-summary>p{margin:.35rem 0}

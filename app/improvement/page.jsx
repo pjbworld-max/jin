@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import IllustratedHeader from '../illustrated-header';
 import {useEffect, useState} from 'react';
 import {assess, assessmentKey, blankAssessment, decodeAssessment, hasAssessmentInput} from '../../lib/assessment.mjs';
 import {ScoreLevelBadge} from '../assessment/score-level';
@@ -142,9 +143,9 @@ export default function Improvement() {
 
   const hasChecklist = ready && Boolean(scope) && (hasCurrentInput || Boolean(plan.baseline));
   return <main className="shell">
-    <header className="improvement-intro"><h1>개선 체크리스트</h1>
+    <IllustratedHeader theme="checklist"><h1>개선 체크리스트</h1>
       <p>진단 점수와 다음에 할 일을 한 화면에서 확인하세요.</p>
-    </header>
+    </IllustratedHeader>
     <section className="paper improvement-score" id="diagnosis-comparison">
       <div className="improvement-score-heading">
         <div>
